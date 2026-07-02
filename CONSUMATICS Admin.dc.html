@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <style>
+    :root{--navy:#0f1f45;--amber:#e8941a;--bg:#f0f3f8;--card:#fff;--border:#e0e5ef;--text:#1a2035;--muted:#6b7a99}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px}
+    *{box-sizing:border-box}
+    input,textarea,select,button{font-family:'DM Sans',sans-serif}
+    ::-webkit-scrollbar{width:5px;height:5px}
+    ::-webkit-scrollbar-thumb{background:#c0c8d8;border-radius:3px}
+    textarea{resize:vertical}
+  </style>
+</helmet>
+
+<!-- ═══ LOGIN ═══ -->
+<sc-if value="{{ showLogin }}" hint-placeholder-val="{{ true }}">
+  <div style="min-height:100vh;background:var(--navy);display:flex;align-items:center;justify-content:center">
+    <div style="background:#fff;border-radius:10px;padding:44px 40px;width:440px;box-shadow:0 16px 48px rgba(0,0,0,.35)">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:32px">
+        <div style="width:42px;height:42px;border-radius:9px;background:var(--amber);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <span style="font-family:'DM Serif Display';font-size:26px;color:#fff;line-height:1;margin-top:2px">C</span>
+        </div>
+        <div>
+          <div style="font-family:'DM Serif Display';font-size:19px;color:var(--navy)">CONSUMATICS</div>
+          <div style="font-size:12px;color:var(--muted);font-weight:500">Admin Panel · Secure Access</div>
+        </div>
+      </div>
+      <div style="margin-bottom:14px">
+        <label style="display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px">Email</label>
+        <input value="{{ loginEmail }}" onChange="{{ setLoginEmail }}" placeholder="admin@consumatics.pk" style="width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:5px;font-size:14px;outline:none;color:var(--text)" />
+      </div>
+      <div style="margin-bottom:6px">
+        <label style="display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px">Password</label>
+        <input type="password" value="{{ loginPassword }}" onChange="{{ setLoginPassword }}" placeholder="••••••••" style="width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:5px;font-size:14px;outline:none;color:var(--text)" />
+      </div>
+      <sc-if value="{{ loginError }}" hint-placeholder-val="{{ false }}">
+        <div style="font-size:13px;color:#c0392b;margin:10px 0;padding:8px 12px;background:#fef2f2;border-radius:4px;border:1px solid #fca5a5">{{ loginError }}</div>
+      </sc-if>
+      <button onClick="{{ doLogin }}" style="width:100%;padding:12px;border-radius:5px;border:none;background:var(--amber);color:#fff;font-size:15px;font-weight:600;cursor:pointer;margin-top:12px">Sign In</button>
+      <div style="margin-top:20px;padding:14px;background:#f8f9fb;border-radius:5px;font-size:12px;color:var(--muted)">
+        <div style="font-weight:600;margin-bottom:6px;color:var(--text)">Demo Credentials</div>
+        <div>admin@consumatics.pk / admin123 → Super Admin</div>
+        <div>analyst@consumatics.pk / analyst123 → Data Analyst</div>
+        <div>editor@consumatics.pk / editor123 → Content Editor</div>
+      </div>
+    </div>
+  </div>
+</sc-if>
+
+<!-- ═══ ADMIN APP ═══ -->
+<sc-if value="{{ showApp }}" hint-placeholder-val="{{ false }}">
+  <div style="display:flex;height:100vh;overflow:hidden">
+
+    <!-- SIDEBAR -->
+    <aside style="width:240px;background:var(--navy);flex-shrink:0;display:flex;flex-direction:column;overflow-y:auto">
+      <div style="padding:20px 18px 14px;border-bottom:1px solid rgba(255,255,255,.1)">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="width:34px;height:34px;border-radius:7px;background:var(--amber);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <span style="font-family:'DM Serif Display';font-size:20px;color:#fff;line-height:1;margin-top:1px">C</span>
+          </div>
+          <div>
+            <div style="font-family:'DM Serif Display';font-size:15px;color:#fff">CONSUMATICS</div>
+            <div style="font-size:10px;color:rgba(255,255,255,.45);letter-spacing:.5px;text-transform:uppercase">Admin Panel</div>
+          </div>
+        </div>
+        <div style="margin-top:12px;padding:8px 10px;background:rgba(255,255,255,.07);border-radius:5px">
+          <div style="font-size:11px;color:rgba(255,255,255,.5)">Signed in as</div>
+          <div style="font-size:13px;color:#fff;font-weight:500;margin-top:1px">{{ activeUserName }}</div>
+          <div style="display:inline-block;margin-top:4px;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600;background:{{ roleBadgeColor }};color:#fff">{{ activeRole }}</div>
+        </div>
+      </div>
+      <nav style="flex:1;padding:12px 10px">
+        <sc-for list="{{ navItems }}" as="nav" hint-placeholder-count="5">
+          <div onClick="{{ nav.go }}" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:5px;margin-bottom:2px;cursor:pointer;background:{{ nav.bg }};color:{{ nav.color }}">
+            <span style="font-size:16px">{{ nav.icon }}</span>
+            <span style="font-size:14px;font-weight:{{ nav.weight }}">{{ nav.label }}</span>
+          </div>
+        </sc-for>
+      </nav>
+      <div style="padding:12px 10px;border-top:1px solid rgba(255,255,255,.1)">
+        <div onClick="{{ doLogout }}" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:5px;cursor:pointer;color:rgba(255,255,255,.6)">
+          <span style="font-size:16px">🚪</span>
+          <span style="font-size:14px">Sign Out</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN AREA -->
+    <div style="flex:1;display:flex;flex-direction:column;overflow:hidden">
+
+      <!-- TOP BAR -->
+      <div style="height:56px;background:#fff;border-bottom:1px solid var(--border);padding:0 28px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
+        <div style="font-size:16px;font-weight:600;color:var(--navy)">{{ pageTitle }}</div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="font-size:12px;color:var(--muted)">Last saved: {{ lastSaved }}</div>
+          <div style="width:32px;height:32px;border-radius:50%;background:var(--amber);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff">{{ userInitial }}</div>
+        </div>
+      </div>
+
+      <!-- TOAST -->
+      <sc-if value="{{ showToast }}" hint-placeholder-val="{{ false }}">
+        <div style="margin:12px 28px 0;padding:12px 18px;border-radius:5px;background:{{ toastBg }};color:{{ toastColor }};font-size:14px;font-weight:500;border:1px solid {{ toastBorder }};display:flex;align-items:center;gap:10px">
+          <span>{{ toastIcon }}</span><span>{{ toastMsg }}</span>
+        </div>
+      </sc-if>
+
+      <!-- SCROLLABLE CONTENT -->
+      <div style="flex:1;overflow-y:auto;padding:24px 28px;background:var(--bg)">
+
+        <!-- ── DASHBOARD ── -->
+        <sc-if value="{{ isDash }}" hint-placeholder-val="{{ true }}">
+          <div>
+            <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:24px">
+              <sc-for list="{{ dashStats }}" as="st" hint-placeholder-count="5">
+                <div style="background:#fff;border-radius:7px;padding:18px 16px;box-shadow:0 1px 4px rgba(0,0,0,.06);border-top:3px solid {{ st.color }}">
+                  <div style="font-size:24px;font-weight:700;color:{{ st.color }}">{{ st.value }}</div>
+                  <div style="font-size:12px;color:var(--muted);margin-top:4px">{{ st.label }}</div>
+                </div>
+              </sc-for>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 360px;gap:20px">
+              <div style="background:#fff;border-radius:7px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.06)">
+                <div style="font-size:15px;font-weight:600;color:var(--navy);margin-bottom:16px">Calculation Engine Status</div>
+                <div style="display:flex;align-items:center;gap:14px;padding:16px;background:#f8f9fb;border-radius:6px;border:1.5px solid var(--border);margin-bottom:16px">
+                  <div style="width:40px;height:40px;border-radius:50%;background:{{ engineStatusColor }};display:flex;align-items:center;justify-content:center;font-size:18px">{{ engineStatusIcon }}</div>
+                  <div>
+                    <div style="font-size:14px;font-weight:600;color:var(--text)">{{ engineStatusLabel }}</div>
+                    <div style="font-size:12px;color:var(--muted)">Last run: {{ calcLastRunDisplay }}</div>
+                  </div>
+                  <button onClick="{{ runEngine }}" style="margin-left:auto;padding:9px 20px;border-radius:5px;border:none;background:var(--navy);color:#fff;font-size:13px;font-weight:600;cursor:pointer">▶ Run Now</button>
+                </div>
+                <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:10px">Bayesian Shrinkage Formula</div>
+                <div style="padding:12px 16px;background:#f0f3f8;border-radius:5px;font-size:13px;color:var(--navy);font-family:monospace;letter-spacing:.2px">Score = n/(n+C) × brand_mean + C/(n+C) × cat_mean</div>
+                <div style="font-size:12px;color:var(--muted);margin-top:6px">C = {{ cValue }} (shrinkage constant) · Min responses to rank: {{ minSample }} · Emerging threshold: {{ emergingThreshold }}</div>
+                <div style="font-size:12px;color:var(--muted);margin-top:8px;padding:10px 12px;background:#f8f9fb;border-radius:5px;line-height:1.6">Pipeline: attribute score = mean of its 2–3 items → regression <strong>per sub-category</strong> → response-weighted aggregate to category → Bayesian shrinkage → rank.</div>
+              </div>
+              <div style="background:#fff;border-radius:7px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.06)">
+                <div style="font-size:15px;font-weight:600;color:var(--navy);margin-bottom:14px">Recent Activity</div>
+                <sc-for list="{{ activityLog }}" as="act" hint-placeholder-count="5">
+                  <div style="display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--bg)">
+                    <span style="font-size:14px">{{ act.icon }}</span>
+                    <div>
+                      <div style="font-size:13px;color:var(--text)">{{ act.text }}</div>
+                      <div style="font-size:11px;color:var(--muted);margin-top:2px">{{ act.time }}</div>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+
+            <!-- Taxonomy Manager -->
+            <div style="background:#fff;border-radius:7px;padding:22px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-top:20px">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                <div style="font-size:15px;font-weight:600;color:var(--navy)">Categories &amp; Sub-Categories</div>
+                <span style="font-size:11px;color:var(--muted);background:#f0f3f8;padding:4px 10px;border-radius:10px">Single source of truth · drives Surveys, Blog &amp; Rankings</span>
+              </div>
+              <div style="font-size:12px;color:var(--muted);margin-bottom:16px;line-height:1.6">Define the taxonomy here once. Every category and sub-category you add flows automatically to the Survey Manager, Blog editor, the Rankings engine, and the public website.</div>
+
+              <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:16px">
+                <sc-for list="{{ taxonomyRows }}" as="tx" hint-placeholder-count="5">
+                  <div style="border:1.5px solid var(--border);border-radius:7px;padding:14px 16px;background:#f8f9fb">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                      <div style="font-size:14px;font-weight:700;color:var(--navy)">{{ tx.cat }} <span style="font-weight:500;color:var(--muted);font-size:12px">· {{ tx.subCount }} sub</span></div>
+                      <button onClick="{{ tx.removeCat }}" style="padding:3px 9px;border-radius:4px;border:1.5px solid #fca5a5;background:#fef2f2;color:#c0392b;font-size:11px;cursor:pointer">Delete</button>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">
+                      <sc-for list="{{ tx.subs }}" as="sub" hint-placeholder-count="4">
+                        <span style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:14px;background:#fff;border:1.5px solid var(--border);font-size:12px;color:var(--text)">
+                          {{ sub.name }}
+                          <span onClick="{{ sub.remove }}" style="cursor:pointer;color:#c0392b;font-weight:700;font-size:13px;line-height:1">×</span>
+                        </span>
+                      </sc-for>
+                    </div>
+                    <div style="display:flex;gap:6px">
+                      <input value="{{ tx.subInput }}" onChange="{{ tx.setSubInput }}" placeholder="New sub-category…" style="flex:1;padding:7px 10px;border:1.5px solid var(--border);border-radius:4px;font-size:12px;outline:none" />
+                      <button onClick="{{ tx.addSub }}" style="padding:7px 12px;border-radius:4px;border:none;background:var(--navy);color:#fff;font-size:12px;font-weight:500;cursor:pointer">Add</button>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+
+              <div style="display:flex;gap:8px;max-width:420px">
+                <input value="{{ taxNewCat }}" onChange="{{ setTaxNewCat }}" placeholder="New category name…" style="flex:1;padding:9px 12px;border:1.5px solid var(--border);border-radius:5px;font-size:13px;outline:none" />
+                <button onClick="{{ addCat }}" style="padding:9px 20px;border-radius:5px;border:none;background:var(--amber);color:#fff;font-size:13px;font-weight:600;cursor:pointer">+ Add Category</button>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- ── HOME EDITOR ── -->
+        <sc-if value="{{ isHome }}" hint-placeholder-val="{{ false }}">
+          <div>
+            <div style="display:flex;gap:6px;margin-bottom:20px">
+              <button onClick="{{ setHomeAbout }}" style="padding:8px 18px;border-radius:5px;border:1.5px solid {{ homeSectionAboutBorder }};background:{{ homeSectionAboutBg }};color:{{ homeSectionAboutColor }};font-size:13px;font-weight:500;cursor:pointer">About Us</button>
+              <button onClick="{{ setHomeMeth }}" style="padding:8px 18px;border-radius:5px;border:1.5px solid {{ homeSectionMethBorder }};background:{{ homeSectionMethBg }};color:{{ homeSectionMethColor }};font-size:13px;font-weight:500;cursor:pointer">Research Methodology</button>
+              <button onClick="{{ setHomeContact }}" style="padding:8px 18px;border-radius:5px;border:1.5px solid {{ homeSectionContactBorder }};background:{{ homeSectionContactBg }};color:{{ homeSectionContactColor }};font-size:13px;font-weight:500;cursor:pointer">Contact &amp; Address</button>
+              <button onClick="{{ setHomeCustom }}" style="padding:8px 18px;border-radius:5px;border:1.5px solid {{ homeSectionCustomBorder }};background:{{ homeSectionCustomBg }};color:{{ homeSectionCustomColor }};font-size:13px;font-weight:500;cursor:pointer">+ Custom Sections</button>
+            </div>
+
+            <!-- About Us -->
+            <sc-if value="{{ isHomeAbout }}" hint-placeholder-val="{{ true }}">
+              <div style="background:#fff;border-radius:7px;padding:24px;box-shadow:0 1px 4px rgba(0,0,0,.06)">
+                <div style="font-size:15px;font-weight:600;color:var(--navy);margin-bottom:16px">About Us Content</div>
+                <div style="margin-bottom:16px">
+                  <label style="display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px">Body Text</label>
+                  <textarea value="{{ aboutText }}" onChange="{{ setAboutText }}" rows="5" style="width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:5px;font-size:14px;outline:none;color:var(--text);line-height:1.6"></textarea>
+                </div>
+                <div style="margin-bottom:20px">
+                  <label style="display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px">Team Photo</label>
+                  <div style="display:flex;align-items:center;gap:12px">
+                    <label style="display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:5px;border:1.5px solid var(--border);background:#f8f9fb;cursor:pointer;font-size:13px;color:var(--text)">
+                      📁 Choose Image
+                      <input type="file" accept="image/*" onChange="{{ setTeamPhoto }}" style="display:none" />
+                    </label>
+                    <span style="font-size:13px;color:var(--muted)">{{ teamPhotoName }}</span>
+                  </div>
+                </div>
+                <button onClick="{{ saveHomeAbout }}" style="padding:10px 24px;border-radius:5px;border:none;background:var(--amber);color:#fff;font-size:14px;font-weight:600;cursor:pointer">Save Changes</button>
+              </div>
+            </sc-if>
+
+            <!-- Methodology Tiles -->
+            <sc-if value="{{ isHomeMeth }}" hint-placeholder-val="{{ false }}">
+              <div>
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px">
+                  <sc-for list="{{ methTiles }}" as="tile" hint-placeholder-count="3">
+                    <div style="background:#fff;border-radius:7px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.06);border-top:3px solid var(--amber)">
+                      <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:12px">
+                        <div style="font-size:28px;font-weight:700;color:var(--amber);font-family:'DM Serif Display'">{{ tile.number }}</div>
+                        <div style="display:flex;gap:6px">
+                          <button onClick="{{ tile.edit }}" style="padding:4px 10px;border-radius:4px;border:1.5px solid var(--border);background:#fff;color:var(--muted);font-size:12px;cursor:pointer">Edit</button>
+                          <button onClick="{{ tile.delete }}" style="padding:4px 10px;border-radius:4px;border:1.5px solid #fca5a5;background:#fef2f2;color:#c0392b;font-size:12px;cursor:pointer">Del</button>
+                        </div>
+                      </div>
+                      <div style="font-size:15px;font-weight:600;color:var(--navy);margin-bottom:6px">{{ tile.title }}</div>
+                      <div style="font-size:13px;color:var(--muted);line-height:1.5">{{ tile.shortDesc }}</div>
+                      <button onClick="{{ tile.viewDetail }}" style="margin-top:12px;width:100%;padding:7px;border-radius:4px;border:1.5px solid var(--border);background:#f8f9fb;color:var(--navy);font-size:12px;font-weight:500;cursor:pointer">View Detail Page</button>
+                    </div>
+                  </sc-for>
+                </div>
+                <button onClick="{{ addMethTile }}" style="padding:10px 22px;border-radius:5px;border:2px dashed var(--border);background:#fff;color:var(--navy);font-size:14px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:8px">
+                  <span style="font-size:18px">+</span> Add New Tile
+                </button>
+
+                <!-- Tile Editor Modal -->
+                <sc-if value="{{ tileEditorOpen }}" hint-placeholder-val="{{ false }}">
+                  <div style="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;display:flex;align-items:center;justify-content:center">
+                    <div style="background:#fff;border-radius:8px;padding:28px;width:680px;max-height:80vh;overflow-y:auto;box-shadow:0 16px 48px rgba(0,0,0,.25)">
+                      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+                        <div style="font-size:16px;font-weight:600;color:var(--navy)">{{ tileEditorTitle }}</div>
+                        <button onClick="{{ closeTileEditor }}" style="padding:5px 12px;border-radius:4px;border:1.5px solid var(--border);background:#fff;cursor:pointer;font-size:18px;color:var(--muted)">×</button>
+                      </div>
+                      <div style="display:grid;grid-template-columns:80px 1fr;gap:14px;margin-bottom:14px">
+                        <div>
+                          <label style="display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px">Number</label>
+                          <input value="{{ editTileNumber }}" onChange="{{ setEditTileNumber }}" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:5px;font-size:14px;outline:none" />
+                        </div>
+                        <div>
+                          <label style="display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px">Title</label>
+                          <input value="{{ editTileTitle }}" onChange="{{ setEditTileTitle }}" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:5px;font-size:14px;outline:none" />
+                        </div>
+                      </div>
+                      <div style="margin-bottom:14px">
+                        <label style="display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px">Short Description (shown on Home)</label>
+                        <textarea value="{{ editTileShort }}" onChange="{{ setEditTileShort }}" rows="2" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:5px;font-size:14px;outline:none"></textarea>
+                      </div>
+                      <div style="margin-bottom:20px">
+                        <label style="display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px">Detailed Page Content</label>
+                        <textarea value="{{ editTileDetail }}" onChange="{{ setEditTileDetail }}" rows="8" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:5px;font-size:14px;outline:none;line-height:1.65" placeholder="Full explanation shown on the detail page when visitor clicks this tile..."></textarea>
+                      </div>
+                      <div style="display:flex;gap:10px">
+                        <button onClick="{{ saveTileEdit }}" style="padding:10px 24px;border-radius:5px;border:none;background:var(--amber);color:#fff;font-size:14px;font-weight:600;cursor:pointer">Save Tile</button>
+                        <button onClick="{{ closeTileEditor }}" style="padding:10px 18px;border-radius:5px;border:1.5px solid var(--border);background:#fff;color:var(--muted);font-size:14px;cursor:pointer">Cancel</button>
+                      </div>
+                    </div>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-if>
+
+            <!-- Contact -->
+            <sc-if value="{{ isHomeContact }}" hint-placeholder-val="{{ false }}">
+              <div style="background:#fff;border-radius:7px;padding:24px;box-shadow:0 1px 4px rgba(0,0,0,.06);max-width:560px">
+                <div style="font-size:15px;font-weight:600;color:var(--navy);margin-bottom:16px">Contact &amp; Address Details</div>
+                <div style="margin-bottom:14px">
+                  <label style="display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px">Address</label>
+                  <input value="{{ contactAddress }}" onChange="{{ setContactAddress }}" style="width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:5px;font-size:14px;outline:none" />
+                </div>
+                <div style="margin-bottom:14px">
+                  <label style="display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px">Email</label>
+                  <input value="{{ contactEmail }}" onChange="{{ setContactEmail }}" style="width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:5px;font-size:14px;outline:none" />
+                </div>
+                <div style="margin-bottom:20px">
+                  <label style="display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px">Phone</label>
+                  <input value="{{ contactPhone }}" onChange="{{ setContactPhone }}" style="width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:5px;font-size:14px;outline:none" />
+                </div>
+                <button onClick="{{ saveContact }}" style="padding:10px 24px;border-radius:5px;border:none;background:var(--amber);color:#fff;font-size:14px;font-weight:600;cursor:pointer">Save Contact</button>
+              </div>
+            </sc-if>
+
+            <!-- Custom Sections -->
+            <sc-if value="{{ isHomeCustom }}" hint-placeholder-val="{{ false }}">
+              <div>
+                <div style="font-size:12px;color:var(--muted);margin-bottom:16px;line-height:1.6;max-width:640px">Add extra content sections to the Home page — like a second "About", a Team blurb, a Partners note, or a mission statement. Each appears on the public site between Methodology and Contact.</div>
+                <sc-for list="{{ customSectionList }}" as="sec" hint-placeholder-count="2">
+                  <div style="background:#fff;border-radius:7px;padding:18px 20px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:12px;display:flex;align-items:flex-start;gap:16px">
+                    <div style="flex:1">
+                      <div style="font-size:15px;font-weight:600;color:var(--navy);margin-bottom:4px">{{ sec.title }}</div>
+                      <div style="font-size:13px;color:var(--muted);line-height:1.55">{{ sec.body }}</div>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-shrink:0">
+                      <button onClick="{{ sec.edit }}" style="padding:6px 14px;border-radius:5px;border:1.5px solid var(--border);background:#fff;color:var(--text);font-size:13px;cursor:pointer">Edit</button>
+                      <button onClick="{{ sec.del }}" style="padding:6px 14px;border-radius:5px;border:1.5px solid #fca5a5;background:#fef2f2;color:#c0392b;font-size:13px;cursor:pointer">Del</button>
+                    </div>
+                  </div>
+                </sc-for>
+                <button onClick="{{ addCustomSection }}" style="padding:10px 22px;border-radius:5px;border:2px dashed var(--border);background:#fff;color:var(--navy);font-size:14px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:8px">
+                  <span style="font-size:18px">+</span> Add New Section
+                </button>
+
+                <!-- Section editor modal -->
+                <sc-if value="{{ sectionEditorOpen }}" hint-placeholder-val="{{ false }}">
+                  <div style="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;display:flex;align-items:center;justify-content:center">
+                    <div style="background:#fff;border-radius:8px;padding:28px;width:620px;box-shadow:0 16px 48px rgba(0,0,0,.25)">
+                      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+                        <div style="font-size:16px;font-weight:600;color:var(--navy)">{{ sectionEditorTitle }}</div>
+                        <button onClick="{{ closeSectionEditor }}" style="padding:5px 12px;border-radius:4px;border:1.5px solid var(--border);background:#fff;cursor:pointer;font-size:18px;color:var(--muted)">×</button>
+                      </div>
+                      <div style="margin-bottom:14px">
+                        <label style="display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px">Section Heading</label>
+                        <input value="{{ secTitle }}" onChange="{{ setSecTitle }}" placeholder="e.g. Our Mission" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:5px;font-size:14px;outline:none" />
+                      </div>
+                      <div style="margin-bottom:20px">
+                        <label style="display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px">Body Text</label>
+                        <textarea value="{{ secBody }}" onChange="{{ setSecBody }}" rows="6" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:5px;font-size:14px;outline:none;line-height:1.6"></textarea>
+                      </div>
+                      <div style="display:flex;gap:10px">
+                        <button onClick="{{ saveCustomSection }}" style="padding:10px 24px;border-radius:5px;border:none;background:var(--amber);color:#fff;font-size:14px;font-weight:600;cursor:pointer">Save Section</button>
+                        <button onClick="{{ closeSectionEditor }}" style="padding:10px 18px;border-radius:5px;border:1.5px solid var(--border);background:#fff;color:var(--muted);font-size:14px;cursor:pointer">Cancel</button>
+                      </div>
+                    </div>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-if>
+          </div>
+        </sc-if>
+
+        <!-- ── RANKINGS ENGINE ── -->
+        <sc-if value="{{ isRankings }}" hint-placeholder-val="{{ false }}">
+          <div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px">
+
+              <!-- Engine Control -->
+              <div style="background:#fff;border-radius:7px;padding:22px;box-shadow:0 1px 4px rgba(0,0,0,.06)">
+                <div style="font-size:15px;font-weight:600;color:var(--navy);margin-bottom:16px">Engine Parameters</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px">
+                  <div>
+                    <label style="display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px">Shrinkage C</label>
+                    <input value="{{ cValue }}" onChange="{{ setCValue }}" type="number" min="10" max="100" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:5px;font-size:14px;outline:none" />
+                  </div>
+                  <div>
+                    <label style="display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px">Min Sample</label>
+                    <input value="{{ minSample }}" onChange="{{ setMinSample }}" type="number" min="5" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:5px;font-size:14px;outline:none" />
+                  </div>
+                  <div>
+                    <label style="display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px">Emerging &lt;</label>
+                    <input value="{{ emergingThreshold }}" onChange="{{ setEmerging }}" type="number" min="30" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:5px;font-size:14px;outline:none" />
+                  </div>
+                </div>
+                <div style="padding:12px;background:#f0f3f8;border-radius:5px;font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:16px">
+                  Tiebreaker cascade: (1) larger n → (2) narrower CI → (3) more recent → (4) alphabetical<br>
+                  Outlier handling: Winsorise 1st/99th · Filter straight-liners · Attention check failures
+                </div>
+                <button onClick="{{ runEngine }}" style="width:100%;padding:11px;border-radius:5px;border:none;background:{{ engineBtnBg }};color:#fff;font-size:14px;font-weight:600;cursor:pointer">{{ engineBtnLabel }}</button>
+              </div>
+
+              <!-- Data Upload -->
+              <div style="background:#fff;border-radius:7px;padding:22px;box-shadow:0 1px 4px rgba(0,0,0,.06)">
+                <div style="font-size:15px;font-weight:600;color:var(--navy);margin-bottom:16px">Data Sources</div>
+                <div style="margin-bottom:14px;padding:14px;border:2px dashed #c0c8d8;border-radius:6px;background:#f8f9fb">
+                  <div style="font-size:12px;font-weight:600;color:var(--navy);margin-bottom:4px">📊 Visitor Survey Responses (Cloudinary → DB)</div>
+                  <div style="font-size:11px;color:var(--muted);margin-bottom:10px">CSV: respondent_id, survey_id, brand, Q1…Qn, overall, timestamp, duration_sec</div>
+                  <label style="display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:4px;border:1.5px solid var(--border);background:#fff;cursor:pointer;font-size:13px">
+                    ⬆ Upload CSV
+                    <input type="file" accept=".csv,.xlsx" onChange="{{ uploadResponses }}" style="display:none" />
+                  </label>
+                  <span style="font-size:12px;color:var(--muted);margin-left:8px">{{ responsesUploadName }}</span>
+                </div>
+                <div style="padding:14px;border:2px dashed #c0c8d8;border-radius:6px;background:#f8f9fb">
+                  <div style="font-size:12px;font-weight:600;color:var(--navy);margin-bottom:4px">📁 Supplementary Data (Cloudinary → DB)</div>
+                  <div style="font-size:11px;color:var(--muted);margin-bottom:10px">CSV: category, subcategory, brand, Quality, Value, Design, Service, Reliability, overall, n, quarter</div>
+                  <label style="display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:4px;border:1.5px solid var(--border);background:#fff;cursor:pointer;font-size:13px">
+                    ⬆ Upload CSV
+                    <input type="file" accept=".csv,.xlsx" onChange="{{ uploadSupplementary }}" style="display:none" />
+                  </label>
+                  <span style="font-size:12px;color:var(--muted);margin-left:8px">{{ suppUploadName }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Questionnaire → Attribute mapping -->
+            <div style="background:#fff;border-radius:7px;padding:22px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:20px">
+              <div style="font-size:15px;font-weight:600;color:var(--navy);margin-bottom:6px">Questionnaire → Attribute Scoring</div>
+              <div style="font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.6">Each survey (designed per sub-category) has 2–3 questions per attribute. A respondent's attribute score = <strong>mean of that attribute's items</strong>. These per-respondent attribute scores feed the key-driver regression below.</div>
+              <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px">
+                <sc-for list="{{ questionnaireMap }}" as="qm" hint-placeholder-count="5">
+                  <div style="border:1.5px solid var(--border);border-radius:6px;padding:14px;background:#f8f9fb">
+                    <div style="font-size:14px;font-weight:700;color:var(--navy);margin-bottom:4px">{{ qm.attr }}</div>
+                    <div style="display:inline-block;font-size:11px;font-weight:600;color:#b8740f;background:#fef3e2;padding:2px 8px;border-radius:10px;margin-bottom:8px">{{ qm.items }}</div>
+                    <div style="font-size:12px;color:var(--muted);line-height:1.5">{{ qm.desc }}</div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+
+            <!-- Category Weights -->
+            <div style="background:#fff;border-radius:7px;padding:22px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:20px">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                <div style="font-size:15px;font-weight:600;color:var(--navy)">Attribute Weights — Sub-Category First, Then Aggregated</div>
+                <span style="font-size:11px;color:var(--muted);background:#f0f3f8;padding:4px 10px;border-radius:10px">OLS → Ridge/PLS if VIF &gt; 5 · Quarterly refit</span>
+              </div>
+              <div style="font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.6">Regression runs <strong>independently per sub-category</strong> (that is the unit the survey is designed for). The category row is the <strong>response-weighted aggregate</strong>: weightₐ = Σ(subWeightₐ × n) / Σn. Betas are standardized, negatives floored at 0, and rescaled to sum to 1.</div>
+              <!-- Category selector -->
+              <div style="display:flex;gap:6px;margin-bottom:14px">
+                <sc-for list="{{ weightCatTabs }}" as="wt" hint-placeholder-count="5">
+                  <button onClick="{{ wt.go }}" style="padding:6px 16px;border-radius:5px;border:1.5px solid {{ wt.border }};background:{{ wt.bg }};color:{{ wt.color }};font-size:13px;font-weight:500;cursor:pointer">{{ wt.label }}</button>
+                </sc-for>
+              </div>
+              <div style="overflow-x:auto">
+                <table style="width:100%;border-collapse:collapse;font-size:13px">
+                  <thead>
+                    <tr style="background:#f8f9fb;border-bottom:2px solid var(--border)">
+                      <th style="text-align:left;padding:9px 12px;font-weight:600;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px">Sub-Category</th>
+                      <th style="text-align:center;padding:9px 10px;font-weight:600;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px">Quality</th>
+                      <th style="text-align:center;padding:9px 10px;font-weight:600;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px">Value</th>
+                      <th style="text-align:center;padding:9px 10px;font-weight:600;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px">Design</th>
+                      <th style="text-align:center;padding:9px 10px;font-weight:600;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px">Service</th>
+                      <th style="text-align:center;padding:9px 10px;font-weight:600;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px">Reliability</th>
+                      <th style="text-align:center;padding:9px 10px;font-weight:600;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px">R²</th>
+                      <th style="text-align:center;padding:9px 10px;font-weight:600;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px">n</th>
+                      <th style="text-align:center;padding:9px 10px;font-weight:600;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <sc-for list="{{ weightRows }}" as="wr" hint-placeholder-count="6">
+                      <tr style="border-bottom:1px solid #f0f3f8;background:{{ wr.rowBg }}">
+                        <td style="padding:10px 12px;font-weight:{{ wr.weight }};color:var(--navy)">{{ wr.cat }}</td>
+                        <td style="padding:10px;text-align:center;font-weight:{{ wr.weight }};color:var(--text)">{{ wr.Quality }}</td>
+                        <td style="padding:10px;text-align:center;font-weight:{{ wr.weight }};color:var(--text)">{{ wr.Value }}</td>
+                        <td style="padding:10px;text-align:center;font-weight:{{ wr.weight }};color:var(--text)">{{ wr.Design }}</td>
+                        <td style="padding:10px;text-align:center;font-weight:{{ wr.weight }};color:var(--text)">{{ wr.Service }}</td>
+                        <td style="padding:10px;text-align:center;font-weight:{{ wr.weight }};color:var(--text)">{{ wr.Reliability }}</td>
+                        <td style="padding:10px;text-align:center;font-weight:{{ wr.weight }};color:var(--text)">{{ wr.r2 }}</td>
+                        <td style="padding:10px;text-align:center;color:var(--muted)">{{ wr.n }}</td>
+                        <td style="padding:10px;text-align:center"><span style="padding:3px 9px;border-radius:10px;font-size:11px;font-weight:600;background:{{ wr.statusBg }};color:{{ wr.statusColor }}">{{ wr.status }}</span></td>
+                      </tr>
+                    </sc-for>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Quarterly Snapshots -->
+            <div style="background:#fff;border-radius:7px;padding:22px;box-shadow:0 1px 4px rgba(0,0,0,.06)">
+              <div style="font-size:15px;font-weight:600;color:var(--navy);margin-bottom:14px">Quarterly Snapshots (Immutable)</div>
+              <table style="width:100%;border-collapse:collapse;font-size:13px">
+                <thead>
+                  <tr style="background:#f8f9fb;border-bottom:2px solid var(--border)">
+                    <th style="text-align:left;padding:9px 12px;font-weight:600;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px">Quarter</th>
+                    <th style="text-align:left;padding:9px 12px;font-weight:600;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px">Brands Ranked</th>
+                    <th style="text-align:left;padding:9px 12px;font-weight:600;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px">Responses</th>
+                    <th style="text-align:left;padding:9px 12px;font-weight:600;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px">Weight Version</th>
+                    <th style="text-align:left;padding:9px 12px;font-weight:600;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px">Saved</th>
+                    <th style="text-align:left;padding:9px 12px;font-weight:600;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <sc-for list="{{ snapshots }}" as="snap" hint-placeholder-count="4">
+                    <tr style="border-bottom:1px solid #f0f3f8">
+                      <td style="padding:10px 12px;font-weight:600;color:var(--navy)">{{ snap.quarter }}</td>
+                      <td style="padding:10px 12px;color:var(--text)">{{ snap.brands }}</td>
+                      <td style="padding:10px 12px;color:var(--text)">{{ snap.responses }}</td>
+                      <td style="padding:10px 12px;color:var(--muted);font-family:monospace;font-size:12px">{{ snap.weightVer }}</td>
+                      <td style="padding:10px 12px;color:var(--muted)">{{ snap.saved }}</td>
+                      <td style="padding:10px 12px"><button onClick="{{ snap.download }}" style="padding:5px 12px;border-radius:4px;border:1.5px solid var(--border);background:#fff;color:var(--navy);font-size:12px;cursor:pointer">⬇ CSV</button></td>
+                    </tr>
+                  </sc-for>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- ── SURVEY MANAGER ── -->
+        <sc-if value="{{ isSurveys }}" hint-placeholder-val="{{ false }}">
+          <div>
+            <!-- Quarter tabs -->
+            <div style="margin-bottom:14px">
+              <div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px">Quarter</div>
+              <div style="display:flex;gap:5px;flex-wrap:wrap">
+                <sc-for list="{{ quarterTabs }}" as="qt" hint-placeholder-count="8">
+                  <button onClick="{{ qt.go }}" style="padding:7px 14px;border-radius:4px;border:1.5px solid {{ qt.border }};background:{{ qt.bg }};color:{{ qt.color }};font-size:13px;font-weight:500;cursor:pointer;opacity:{{ qt.opacity }}">
+                    {{ qt.label }}{{ qt.activeTag }}
+                  </button>
+                </sc-for>
+              </div>
+            </div>
+
+            <!-- Category tabs -->
+            <div style="margin-bottom:14px">
+              <div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px">Category</div>
+              <div style="display:flex;gap:5px;flex-wrap:wrap">
+                <sc-for list="{{ svCatTabs }}" as="ct" hint-placeholder-count="6">
+                  <button onClick="{{ ct.go }}" style="padding:7px 16px;border-radius:4px;border:1.5px solid {{ ct.border }};background:{{ ct.bg }};color:{{ ct.color }};font-size:13px;font-weight:500;cursor:pointer">{{ ct.label }}</button>
+                </sc-for>
+              </div>
+            </div>
+
+            <!-- Sub-category tabs (appear when category selected) -->
+            <sc-if value="{{ showSubTabs }}" hint-placeholder-val="{{ false }}">
+              <div style="margin-bottom:20px">
+                <div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px">Sub-Category</div>
+                <div style="display:flex;gap:5px;flex-wrap:wrap">
+                  <sc-for list="{{ svSubTabs }}" as="st" hint-placeholder-count="6">
+                    <button onClick="{{ st.go }}" style="padding:6px 14px;border-radius:20px;border:1.5px solid {{ st.border }};background:{{ st.bg }};color:{{ st.color }};font-size:13px;font-weight:500;cursor:pointer">{{ st.label }}</button>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-if>
+
+
+
+            <!-- Survey list -->
+            <sc-if value="{{ noSurveyEditor }}" hint-placeholder-val="{{ true }}">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+                  <div style="font-size:15px;font-weight:600;color:var(--navy)">Surveys — {{ activeQuarter }}</div>
+                  <button onClick="{{ addSurvey }}" style="padding:9px 20px;border-radius:5px;border:none;background:var(--amber);color:#fff;font-size:13px;font-weight:600;cursor:pointer">+ New Survey</button>
+                </div>
+                <sc-for list="{{ quarterSurveys }}" as="sv" hint-placeholder-count="3">
+                  <div style="background:#fff;border-radius:7px;padding:18px 20px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:12px;display:flex;align-items:center;gap:16px">
+                    <div style="flex:1">
+                      <div style="display:flex;gap:8px;align-items:center;margin-bottom:5px">
+                        <span style="background:var(--navy);color:#fff;font-size:11px;font-weight:600;padding:2px 9px;border-radius:3px">{{ sv.category }}</span>
+                        <span style="background:#f0f3f8;color:var(--muted);font-size:11px;font-weight:600;padding:2px 9px;border-radius:3px">{{ sv.subCategory }}</span>
+                        <span style="padding:2px 9px;border-radius:10px;font-size:11px;font-weight:600;background:{{ sv.statusBg }};color:{{ sv.statusColor }}">{{ sv.status }}</span>
+                      </div>
+                      <div style="font-size:15px;font-weight:600;color:var(--text)">{{ sv.title }}</div>
+                      <div style="font-size:12px;color:var(--muted);margin-top:3px">{{ sv.questions }} questions · Closes {{ sv.deadline }} · {{ sv.responses }} responses</div>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-shrink:0">
+                      <button onClick="{{ sv.edit }}" style="padding:7px 16px;border-radius:5px;border:1.5px solid var(--border);background:#fff;color:var(--text);font-size:13px;cursor:pointer">Edit</button>
+                      <button onClick="{{ sv.toggle }}" style="padding:7px 16px;border-radius:5px;border:1.5px solid {{ sv.toggleBorder }};background:{{ sv.toggleBg }};color:{{ sv.toggleColor }};font-size:13px;cursor:pointer">{{ sv.toggleLabel }}</button>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+
+            <!-- Survey Editor -->
+            <sc-if value="{{ hasSurveyEditor }}" hint-placeholder-val="{{ false }}">
+              <div style="background:#fff;border-radius:7px;padding:24px;box-shadow:0 1px 4px rgba(0,0,0,.06)">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+                  <div style="font-size:15px;font-weight:600;color:var(--navy)">{{ surveyEditorTitle }}</div>
+                  <button onClick="{{ closeSurveyEditor }}" style="padding:6px 14px;border-radius:4px;border:1.5px solid var(--border);background:#fff;color:var(--muted);font-size:13px;cursor:pointer">← Back to list</button>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:16px">
+                  <div>
+                    <label style="display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px">Survey Title</label>
+                    <input value="{{ svTitle }}" onChange="{{ setSvTitle }}" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:5px;font-size:14px;outline:none" />
+                  </div>
+                  <div>
+                    <label style="display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px">Category</label>
+                    <select value="{{ svCategory }}" onChange="{{ setSvCategory }}" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:5px;font-size:14px;outline:none;background:#fff">
+                      <sc-for list="{{ svCatOptions }}" as="c" hint-placeholder-count="5"><option>{{ c }}</option></sc-for>
+                    </select>
+                  </div>
+                  <div>
+                    <label style="display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px">Sub-Category</label>
+                    <select value="{{ svSubCat }}" onChange="{{ setSvSubCat }}" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:5px;font-size:14px;outline:none;background:#fff">
+                      <option value="">— Select —</option>
+                      <sc-for list="{{ svSubOptions }}" as="sc" hint-placeholder-count="5"><option>{{ sc }}</option></sc-for>
+                    </select>
+                  </div>
+                </div>
+                <div style="margin-bottom:20px">
+                  <label style="display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px">Closing Date</label>
+                  <input type="date" value="{{ svDeadline }}" onChange="{{ setSvDeadline }}" style="padding:9px 12px;border:1.5px solid var(--border);border-radius:5px;font-size:14px;outline:none" />
+                </div>
+
+                <!-- Questions list -->
+                <div style="font-size:14px;font-weight:600;color:var(--navy);margin-bottom:10px">Questions</div>
+                <sc-for list="{{ svQuestions }}" as="q" hint-placeholder-count="3">
+                  <div style="border:1.5px solid var(--border);border-radius:6px;padding:14px;margin-bottom:10px;background:#f8f9fb">
+                    <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:8px">
+                      <div style="font-size:13px;font-weight:600;color:var(--text)">Q{{ q.num }}. {{ q.text }}</div>
+                      <div style="display:flex;gap:6px;flex-shrink:0;margin-left:12px">
+                        <span style="padding:2px 9px;border-radius:3px;background:{{ q.attrBg }};font-size:11px;font-weight:700;color:{{ q.attrColor }}">{{ q.attr }}</span>
+                        <span style="padding:2px 8px;border-radius:3px;background:#e0e5ef;font-size:11px;font-weight:600;color:var(--navy)">{{ q.type }}</span>
+                        <button onClick="{{ q.del }}" style="padding:2px 8px;border-radius:3px;border:1px solid #fca5a5;background:#fef2f2;color:#c0392b;font-size:11px;cursor:pointer">✕</button>
+                      </div>
+                    </div>
+                    <div style="font-size:12px;color:var(--muted)">{{ q.options }}</div>
+                  </div>
+                </sc-for>
+
+                <!-- Attribute coverage -->
+                <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+                  <span style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;align-self:center;margin-right:2px">Attribute coverage:</span>
+                  <sc-for list="{{ attrCoverage }}" as="ac" hint-placeholder-count="5">
+                    <span style="display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:14px;background:{{ ac.bg }};font-size:12px;font-weight:600;color:{{ ac.statusColor }}">
+                      <span style="color:{{ ac.statusColor }}">{{ ac.statusIcon }}</span>{{ ac.attr }} · {{ ac.count }}
+                    </span>
+                  </sc-for>
+                </div>
+
+                <!-- Add question -->
+                <div style="border:2px dashed var(--border);border-radius:6px;padding:16px;margin-bottom:16px">
+                  <div style="font-size:13px;font-weight:600;color:var(--navy);margin-bottom:10px">Add Question</div>
+                  <input value="{{ newQText }}" onChange="{{ setNewQText }}" placeholder="Question text..." style="width:100%;padding:8px 12px;border:1.5px solid var(--border);border-radius:4px;font-size:13px;outline:none;margin-bottom:10px" />
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+                    <div>
+                      <label style="display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:5px">Question Type</label>
+                      <select value="{{ newQType }}" onChange="{{ setNewQType }}" style="width:100%;padding:8px 12px;border:1.5px solid var(--border);border-radius:4px;font-size:13px;outline:none;background:#fff">
+                        <option>Radio</option><option>Checkbox</option><option>Likert 1-5</option><option>Rating Stars</option><option>Dropdown</option><option>Short Text</option><option>Long Text</option><option>Attention Check</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label style="display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:5px">Measures Attribute <span style="color:#c0392b">*</span></label>
+                      <select value="{{ newQAttr }}" onChange="{{ setNewQAttr }}" disabled="{{ newQAttrDisabled }}" style="width:100%;padding:8px 12px;border:1.5px solid var(--border);border-radius:4px;font-size:13px;outline:none;background:{{ newQAttrBg }};color:{{ newQAttrColor }}">
+                        <option>Quality</option><option>Value</option><option>Design</option><option>Service</option><option>Reliability</option>
+                      </select>
+                    </div>
+                  </div>
+                  <sc-if value="{{ newQNotScored }}" hint-placeholder-val="{{ false }}">
+                    <div style="font-size:12px;color:var(--muted);margin-bottom:10px;padding:7px 10px;background:#f8f9fb;border-radius:4px">Only <strong>Likert 1-5</strong> and <strong>Rating Stars</strong> questions feed the calculation engine. This type is stored but not scored (attribute not applicable).</div>
+                  </sc-if>
+                  <input value="{{ newQOptions }}" onChange="{{ setNewQOptions }}" placeholder="Options (comma separated — for Radio, Checkbox, Dropdown)" style="width:100%;padding:8px 12px;border:1.5px solid var(--border);border-radius:4px;font-size:13px;outline:none;margin-bottom:10px" />
+                  <div style="display:flex;gap:8px;align-items:center">
+                    <button onClick="{{ addQuestion }}" style="padding:7px 18px;border-radius:4px;border:none;background:var(--navy);color:#fff;font-size:13px;font-weight:500;cursor:pointer">+ Add</button>
+                    <label style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:4px;border:1.5px solid var(--border);background:#fff;cursor:pointer;font-size:13px;color:var(--text)">
+                      ⬆ Import CSV
+                      <input type="file" accept=".csv" onChange="{{ importQuestions }}" style="display:none" />
+                    </label>
+                  </div>
+                </div>
+                <div style="display:flex;gap:10px">
+                  <button onClick="{{ saveSurvey }}" style="padding:10px 24px;border-radius:5px;border:none;background:var(--amber);color:#fff;font-size:14px;font-weight:600;cursor:pointer">Save Survey</button>
+                  <button onClick="{{ closeSurveyEditor }}" style="padding:10px 18px;border-radius:5px;border:1.5px solid var(--border);background:#fff;color:var(--muted);font-size:14px;cursor:pointer">Cancel</button>
+                </div>
+              </div>
+            </sc-if>
+          </div>
+        </sc-if>
+
+        <!-- ── BLOG MANAGER ── -->
+        <sc-if value="{{ isBlog }}" hint-placeholder-val="{{ false }}">
+          <div>
+            <div style="display:flex;gap:6px;margin-bottom:20px">
+              <button onClick="{{ setBlogPosts }}" style="padding:8px 18px;border-radius:5px;border:1.5px solid {{ blogTabPostsBorder }};background:{{ blogTabPostsBg }};color:{{ blogTabPostsColor }};font-size:13px;font-weight:500;cursor:pointer">Posts</button>
+              <button onClick="{{ setBlogCats }}" style="padding:8px 18px;border-radius:5px;border:1.5px solid {{ blogTabCatsBorder }};background:{{ blogTabCatsBg }};color:{{ blogTabCatsColor }};font-size:13px;font-weight:500;cursor:pointer">Categories &amp; Tags</button>
+            </div>
+
+            <!-- Posts tab -->
+            <sc-if value="{{ isBlogPosts }}" hint-placeholder-val="{{ true }}">
+              <sc-if value="{{ noBlogEditor }}" hint-placeholder-val="{{ true }}">
+                <div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+                    <div style="font-size:15px;font-weight:600;color:var(--navy)">All Posts</div>
+                    <button onClick="{{ addBlogPost }}" style="padding:9px 20px;border-radius:5px;border:none;background:var(--amber);color:#fff;font-size:13px;font-weight:600;cursor:pointer">+ New Post</button>
+                  </div>
+                  <sc-for list="{{ adminBlogList }}" as="post" hint-placeholder-count="4">
+                    <div style="background:#fff;border-radius:7px;padding:16px 20px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:10px;display:flex;align-items:center;gap:14px">
+                      <div style="flex:1">
+                        <div style="display:flex;gap:8px;align-items:center;margin-bottom:4px">
+                          <span style="background:#f0f3f8;color:var(--muted);font-size:11px;font-weight:600;padding:2px 8px;border-radius:3px">{{ post.category }}</span>
+                          <sc-if value="{{ post.subCategory }}" hint-placeholder-val="{{ false }}">
+                            <span style="background:#e8eefc;color:#2a5fb0;font-size:11px;font-weight:600;padding:2px 8px;border-radius:3px">{{ post.subCategory }}</span>
+                          </sc-if>
+                          <sc-for list="{{ post.tags }}" as="tag" hint-placeholder-count="2">
+                            <span style="background:#fef3e2;color:#b8740f;font-size:11px;font-weight:600;padding:2px 8px;border-radius:3px">{{ tag }}</span>
+                          </sc-for>
+                          <span style="padding:2px 9px;border-radius:10px;font-size:11px;font-weight:600;background:{{ post.statusBg }};color:{{ post.statusColor }}">{{ post.status }}</span>
+                          <sc-if value="{{ post.featured }}" hint-placeholder-val="{{ false }}">
+                            <span style="padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;background:#fef3e2;color:var(--amber)">★ Featured</span>
+                          </sc-if>
+                        </div>
+                        <div style="font-size:14px;font-weight:600;color:var(--text)">{{ post.title }}</div>
+                        <div style="font-size:12px;color:var(--muted);margin-top:2px">{{ post.date }} · {{ post.readTime }} read · {{ post.commentCount }} comments</div>
+                      </div>
+                      <div style="display:flex;gap:8px;flex-shrink:0">
+                        <button onClick="{{ post.edit }}" style="padding:7px 14px;border-radius:5px;border:1.5px solid var(--border);background:#fff;color:var(--text);font-size:13px;cursor:pointer">Edit</button>
+                        <button onClick="{{ post.toggleFeatured }}" style="padding:7px 14px;border-radius:5px;border:1.5px solid #fef3e2;background:#fef3e2;color:#b8740f;font-size:13px;cursor:pointer">{{ post.featuredLabel }}</button>
+                        <button onClick="{{ post.del }}" style="padding:7px 14px;border-radius:5px;border:1.5px solid #fca5a5;background:#fef2f2;color:#c0392b;font-size:13px;cursor:pointer">Del</button>
+                      </div>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+
+              <!-- Blog Post Editor -->
+              <sc-if value="{{ hasBlogEditor }}" hint-placeholder-val="{{ false }}">
+                <div style="background:#fff;border-radius:7px;padding:24px;box-shadow:0 1px 4px rgba(0,0,0,.06)">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+                    <div style="font-size:15px;font-weight:600;color:var(--navy)">{{ blogEditorTitle }}</div>
+                    <button onClick="{{ closeBlogEditor }}" style="padding:6px 14px;border-radius:4px;border:1.5px solid var(--border);background:#fff;color:var(--muted);font-size:13px;cursor:pointer">← Back</button>
+                  </div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
+                    <div>
+                      <label style="display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px">Title</label>
+                      <input value="{{ blogTitle }}" onChange="{{ setBlogTitle }}" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:5px;font-size:14px;outline:none" />
+                    </div>
+                    <div>
+                      <label style="display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px">Category</label>
+                      <select value="{{ blogCategory }}" onChange="{{ setBlogCategory }}" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:5px;font-size:14px;outline:none;background:#fff">
+                        <sc-for list="{{ blogCatOptions }}" as="c" hint-placeholder-count="5"><option>{{ c }}</option></sc-for>
+                      </select>
+                    </div>
+                  </div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
+                    <div>
+                      <label style="display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px">Sub-Category</label>
+                      <select value="{{ blogSubCat }}" onChange="{{ setBlogSubCat }}" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:5px;font-size:14px;outline:none;background:#fff">
+                        <option value="">— Optional —</option>
+                        <sc-for list="{{ blogSubOptions }}" as="sc" hint-placeholder-count="5"><option>{{ sc }}</option></sc-for>
+                      </select>
+                    </div>
+                    <div>
+                      <label style="display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px">Tags (comma separated)</label>
+                      <input value="{{ blogTags }}" onChange="{{ setBlogTags }}" placeholder="e.g. Samsung, Ratings, 2026" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:5px;font-size:14px;outline:none" />
+                    </div>
+                    <div>
+                      <label style="display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px">Read Time</label>
+                      <input value="{{ blogReadTime }}" onChange="{{ setBlogReadTime }}" placeholder="e.g. 5 min" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:5px;font-size:14px;outline:none" />
+                    </div>
+                  </div>
+                  <div style="margin-bottom:14px">
+                    <label style="display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px">Excerpt</label>
+                    <textarea value="{{ blogExcerpt }}" onChange="{{ setBlogExcerpt }}" rows="2" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:5px;font-size:14px;outline:none"></textarea>
+                  </div>
+                  <div style="margin-bottom:16px">
+                    <label style="display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px">Full Content</label>
+                    <textarea value="{{ blogContent }}" onChange="{{ setBlogContent }}" rows="10" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:5px;font-size:14px;outline:none;line-height:1.65"></textarea>
+                  </div>
+                  <div style="display:flex;gap:10px;align-items:center;margin-bottom:18px">
+                    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;color:var(--text)">
+                      <input type="checkbox" style="accent-color:var(--amber);width:16px;height:16px" />
+                      Mark as Featured
+                    </label>
+                    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;color:var(--text)">
+                      <input type="checkbox" style="accent-color:var(--amber);width:16px;height:16px" />
+                      Publish immediately
+                    </label>
+                  </div>
+                  <div style="display:flex;gap:10px">
+                    <button onClick="{{ saveBlogPost }}" style="padding:10px 24px;border-radius:5px;border:none;background:var(--amber);color:#fff;font-size:14px;font-weight:600;cursor:pointer">Save Post</button>
+                    <button onClick="{{ closeBlogEditor }}" style="padding:10px 18px;border-radius:5px;border:1.5px solid var(--border);background:#fff;color:var(--muted);font-size:14px;cursor:pointer">Cancel</button>
+                  </div>
+                </div>
+              </sc-if>
+            </sc-if>
+
+            <!-- Categories tab -->
+            <sc-if value="{{ isBlogCats }}" hint-placeholder-val="{{ false }}">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+                <div style="background:#fff;border-radius:7px;padding:22px;box-shadow:0 1px 4px rgba(0,0,0,.06)">
+                  <div style="font-size:15px;font-weight:600;color:var(--navy);margin-bottom:14px">Categories</div>
+                  <sc-for list="{{ blogCategories }}" as="cat" hint-placeholder-count="5">
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--bg);font-size:14px">
+                      <span style="color:var(--text)">{{ cat.name }}</span>
+                      <span style="color:var(--muted);font-size:12px">{{ cat.count }} posts</span>
+                    </div>
+                  </sc-for>
+                  <div style="display:flex;gap:8px;margin-top:14px">
+                    <button onClick="{{ addCategory }}" style="flex:1;padding:9px 16px;border-radius:5px;border:1.5px dashed var(--border);background:#f8f9fb;color:var(--navy);font-size:13px;font-weight:500;cursor:pointer">⚙ Manage categories &amp; sub-categories on Dashboard →</button>
+                  </div>
+                </div>
+                <div style="background:#fff;border-radius:7px;padding:22px;box-shadow:0 1px 4px rgba(0,0,0,.06)">
+                  <div style="font-size:15px;font-weight:600;color:var(--navy);margin-bottom:14px">Tags</div>
+                  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">
+                    <sc-for list="{{ blogTags }}" as="tag" hint-placeholder-count="6">
+                      <span style="padding:5px 12px;border-radius:14px;background:#f0f3f8;color:var(--navy);font-size:13px;font-weight:500">{{ tag.name }} <span style="color:var(--muted);font-size:11px">({{ tag.count }})</span></span>
+                    </sc-for>
+                  </div>
+                  <div style="display:flex;gap:8px">
+                    <input value="{{ newTagName }}" onChange="{{ setNewTagName }}" placeholder="New tag..." style="flex:1;padding:9px 12px;border:1.5px solid var(--border);border-radius:5px;font-size:13px;outline:none" />
+                    <button onClick="{{ addTag }}" style="padding:9px 16px;border-radius:5px;border:none;background:var(--navy);color:#fff;font-size:13px;font-weight:500;cursor:pointer">Add</button>
+                  </div>
+                </div>
+              </div>
+            </sc-if>
+          </div>
+        </sc-if>
+
+      </div>
+    </div>
+  </div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+
+  users = [
+    {email:'admin@consumatics.pk',     password:'admin123',    name:'Admin User',    role:'Super Admin',      color:'#7c3aed'},
+    {email:'analyst@consumatics.pk',   password:'analyst123',  name:'Data Analyst',  role:'Data Analyst',     color:'#0891b2'},
+    {email:'editor@consumatics.pk',    password:'editor123',   name:'Content Editor',role:'Content Editor',   color:'#059669'},
+    {email:'manager@consumatics.pk',   password:'manager123',  name:'Cat. Manager',  role:'Category Manager', color:'#d97706'},
+    {email:'viewer@consumatics.pk',    password:'viewer123',   name:'Viewer',        role:'Viewer',           color:'#6b7a99'},
+  ];
+
+  roleAccess = {
+    'Super Admin':      ['dashboard','home','rankings','surveys','blog'],
+    'Data Analyst':     ['dashboard','rankings'],
+    'Content Editor':   ['dashboard','home','blog'],
+    'Category Manager': ['dashboard','surveys','blog'],
+    'Viewer':           ['dashboard'],
+  };
+
+  quarters = ['Q3 2024','Q4 2024','Q1 2025','Q2 2025','Q3 2025','Q4 2025','Q1 2026','Q2 2026'];
+  currentQuarter = 'Q2 2026';
+
+  subCategories = {
+    Electronics: ['Smart TV','Laptop','Audio System','Air Purifier','Camera'],
+    Appliances:  ['Refrigerator','Washing Machine','Microwave Oven','Inverter AC','Water Heater'],
+    Mobile:      ['Flagship','Mid-range','Budget','Tablet'],
+    FMCG:        ['Personal Care','Home Care','Food & Beverages','Oral Care'],
+    Services:    ['Telecom','Banking','Insurance','E-commerce'],
+  };
+
+  // Regression is run PER SUB-CATEGORY (survey is designed per sub-category).
+  // Each respondent's attribute score = mean of that attribute's 2-3 questionnaire items.
+  // Category weights = response-weighted (by n) average of its sub-category weights.
+  subCatWeights = {
+    Electronics: [
+      {sub:'Smart TV',     Quality:0.33,Value:0.19,Design:0.23,Service:0.13,Reliability:0.12,r2:0.75,n:934},
+      {sub:'Laptop',       Quality:0.31,Value:0.24,Design:0.15,Service:0.15,Reliability:0.15,r2:0.72,n:687},
+      {sub:'Audio System', Quality:0.30,Value:0.22,Design:0.20,Service:0.14,Reliability:0.14,r2:0.69,n:421},
+      {sub:'Air Purifier', Quality:0.29,Value:0.25,Design:0.14,Service:0.16,Reliability:0.16,r2:0.66,n:312},
+      {sub:'Camera',       Quality:0.34,Value:0.18,Design:0.22,Service:0.13,Reliability:0.13,r2:0.73,n:276},
+    ],
+    Appliances: [
+      {sub:'Refrigerator',    Quality:0.29,Value:0.23,Design:0.12,Service:0.17,Reliability:0.19,r2:0.70,n:623},
+      {sub:'Washing Machine', Quality:0.28,Value:0.22,Design:0.11,Service:0.19,Reliability:0.20,r2:0.69,n:534},
+      {sub:'Microwave Oven',  Quality:0.30,Value:0.25,Design:0.13,Service:0.16,Reliability:0.16,r2:0.67,n:489},
+      {sub:'Inverter AC',     Quality:0.27,Value:0.26,Design:0.10,Service:0.18,Reliability:0.19,r2:0.71,n:712},
+      {sub:'Water Heater',    Quality:0.28,Value:0.24,Design:0.11,Service:0.18,Reliability:0.19,r2:0.64,n:389},
+    ],
+    Mobile: [
+      {sub:'Flagship',  Quality:0.30,Value:0.16,Design:0.24,Service:0.15,Reliability:0.15,r2:0.74,n:1234},
+      {sub:'Mid-range', Quality:0.28,Value:0.23,Design:0.19,Service:0.15,Reliability:0.15,r2:0.71,n:1123},
+      {sub:'Budget',    Quality:0.26,Value:0.30,Design:0.16,Service:0.14,Reliability:0.14,r2:0.68,n:934},
+      {sub:'Tablet',    Quality:0.31,Value:0.20,Design:0.22,Service:0.14,Reliability:0.13,r2:0.70,n:456},
+    ],
+    FMCG: [
+      {sub:'Personal Care',    Quality:0.34,Value:0.25,Design:0.10,Service:0.15,Reliability:0.16,r2:0.63,n:987},
+      {sub:'Home Care',        Quality:0.32,Value:0.27,Design:0.09,Service:0.15,Reliability:0.17,r2:0.61,n:812},
+      {sub:'Food & Beverages', Quality:0.35,Value:0.24,Design:0.10,Service:0.14,Reliability:0.17,r2:0.64,n:934},
+      {sub:'Oral Care',        Quality:0.33,Value:0.26,Design:0.10,Service:0.15,Reliability:0.16,r2:0.62,n:712},
+    ],
+    Services: [
+      {sub:'Telecom',    Quality:0.21,Value:0.24,Design:0.16,Service:0.21,Reliability:0.18,r2:0.52,n:2876},
+      {sub:'Banking',    Quality:0.22,Value:0.18,Design:0.18,Service:0.23,Reliability:0.19,r2:0.49,n:1234},
+      {sub:'Insurance',  Quality:0.20,Value:0.20,Design:0.18,Service:0.22,Reliability:0.20,r2:0.44,n:567},
+      {sub:'E-commerce', Quality:0.22,Value:0.26,Design:0.18,Service:0.18,Reliability:0.16,r2:0.55,n:2134},
+    ],
+  };
+
+  // Each survey question maps to one attribute; respondent attribute score = mean of its items.
+  questionnaireMap = [
+    {attr:'Quality',     items:'Q1, Q2, Q3', desc:'Build quality, materials, performance'},
+    {attr:'Value',       items:'Q4, Q5',     desc:'Price-to-worth, value for money'},
+    {attr:'Design',      items:'Q6, Q7',     desc:'Aesthetics, usability, form factor'},
+    {attr:'Service',     items:'Q8, Q9',     desc:'After-sales, support, warranty handling'},
+    {attr:'Reliability', items:'Q10, Q11',   desc:'Durability, consistency, failure rate'},
+  ];
+
+  aggregateCategoryWeights(cat) {
+    const subs = this.subCatWeights[cat] || [];
+    const attrs = ['Quality','Value','Design','Service','Reliability'];
+    const totN = subs.reduce((a,s)=>a+s.n,0) || 1;
+    const agg = {};
+    attrs.forEach(a => { agg[a] = subs.reduce((sum,s)=>sum + s[a]*s.n, 0)/totN; });
+    const totR2 = subs.reduce((a,s)=>a+s.r2*s.n,0)/totN;
+    return {agg, totN, totR2};
+  }
+
+  state = {
+    // Auth
+    loggedIn: false, loginEmail:'', loginPassword:'', loginError:'', activeUser: null,
+    // Nav
+    activePage:'dashboard', homeSection:'about', blogTab:'posts',
+    // TAXONOMY — single source of truth for the whole app (categories → sub-categories)
+    taxonomy: {
+      Electronics: ['Smart TV','Laptop','Audio System','Air Purifier','Camera'],
+      Appliances:  ['Refrigerator','Washing Machine','Microwave Oven','Inverter AC','Water Heater'],
+      Mobile:      ['Flagship','Mid-range','Budget','Tablet'],
+      FMCG:        ['Personal Care','Home Care','Food & Beverages','Oral Care'],
+      Services:    ['Telecom','Banking','Insurance','E-commerce'],
+    },
+    taxNewCat:'', taxSubInputs:{}, taxExpanded:{},
+    // Home custom sections (beyond the fixed About/Methodology/Contact)
+    customSections:[],
+    editingSectionId:null, secTitle:'', secBody:'',
+    // Home
+    aboutText:'CONSUMATICS is an independent consumer research platform tracking brand performance across major product and service categories in Pakistan. We conduct quarterly surveys with verified respondents and publish transparent, methodology-backed rankings.',
+    teamPhotoName:'No file chosen',
+    methTiles:[
+      {id:1, number:'01', title:'Survey Design', shortDesc:'Category-specific questionnaires covering quality, value, design, service, and reliability. 8–15 questions per survey.', detail:'Each survey is designed by our research team with category-specific questionnaires. We cover Quality, Value, Design, Service, and Reliability as primary attributes. Surveys range from 8 to 15 questions including one mandatory attention-check question to filter low-quality responses.'},
+      {id:2, number:'02', title:'Verified Collection', shortDesc:'Google-verified sign-in ensures one response per person per survey. Minimum 30 responses required to rank.', detail:'We use Google OAuth sign-in to verify each respondent\'s identity and ensure one response per person per survey. A minimum of 30 responses is required before a brand appears in rankings. Brands with fewer than 100 responses are flagged as "Emerging — Limited Data".'},
+      {id:3, number:'03', title:'Bayesian Weighted Scoring', shortDesc:'Scores weighted by key-driver regression. Bayesian shrinkage prevents small-sample dominance. Rankings update quarterly.', detail:'We apply Bayesian shrinkage scoring: Score = n/(n+C) × brand_mean + C/(n+C) × category_mean, where C≈40. Attribute weights are derived via key-driver regression (OLS, switching to ridge/PLS if VIF>5). Scores are refit quarterly. Outliers are winsorised at the 1st/99th percentile rather than deleted.'},
+    ],
+    tileEditorOpen:false, editTileId:null, editTileNumber:'', editTileTitle:'', editTileShort:'', editTileDetail:'',
+    contactAddress:'Karachi, Pakistan', contactEmail:'hello@consumatics.pk', contactPhone:'+92 300 1234567',
+    // Rankings
+    calcStatus:'idle', calcLastRun: null, cValue:40, minSample:30, emergingThreshold:100,
+    weightCat:'Appliances',
+    responsesUploadName:'', suppUploadName:'',
+    snapshots:[
+      {id:1,quarter:'Q4 2024',brands:87,responses:3241,weightVer:'v1.0-equal',saved:'Jan 2, 2025'},
+      {id:2,quarter:'Q1 2025',brands:96,responses:4102,weightVer:'v1.1-regression',saved:'Apr 3, 2025'},
+      {id:3,quarter:'Q2 2025',brands:104,responses:4876,weightVer:'v1.2-regression',saved:'Jul 1, 2025'},
+      {id:4,quarter:'Q3 2025',brands:112,responses:5430,weightVer:'v1.3-ridge',saved:'Oct 2, 2025'},
+      {id:5,quarter:'Q4 2025',brands:118,responses:5981,weightVer:'v1.3-ridge',saved:'Jan 3, 2026'},
+      {id:6,quarter:'Q1 2026',brands:122,responses:6234,weightVer:'v1.4-ridge',saved:'Apr 2, 2026'},
+    ],
+    // Surveys
+    activeQuarter:'Q2 2026', svFilterCat:'All', svFilterSub:'All', editingSurveyId:null,
+    svTitle:'', svCategory:'Electronics', svSubCat:'', svDeadline:'', svQuestions:[],
+    newQText:'', newQType:'Radio', newQOptions:'', newQAttr:'Quality',
+    surveys:[
+      {id:1,quarter:'Q2 2026',category:'Mobile',subCategory:'Flagship',title:'Flagship Smartphone Brand Survey Q2 2026',questions:12,deadline:'July 15, 2026',responses:1204,status:'active'},
+      {id:2,quarter:'Q2 2026',category:'FMCG',subCategory:'Personal Care',title:'Personal Care Brand Survey Q2 2026',questions:8,deadline:'July 30, 2026',responses:876,status:'active'},
+      {id:3,quarter:'Q2 2026',category:'Appliances',subCategory:'Inverter AC',title:'Inverter AC Brand Survey Q2 2026',questions:10,deadline:'Aug 10, 2026',responses:542,status:'active'},
+      {id:4,quarter:'Q1 2026',category:'Electronics',subCategory:'Smart TV',title:'Smart TV Brand Survey Q1 2026',questions:11,deadline:'Mar 31, 2026',responses:2341,status:'closed'},
+    ],
+    // Blog
+    editingBlogId:null,
+    blogTitle:'', blogCategory:'Electronics', blogSubCat:'', blogTags:'', blogReadTime:'5 min', blogExcerpt:'', blogContent:'',
+    newCatName:'', newTagName:'',
+    blogCategories:[
+      {name:'Electronics',count:3},{name:'Mobile',count:2},{name:'FMCG',count:1},{name:'Appliances',count:1},{name:'Services',count:1},
+    ],
+    blogTagsList:[
+      {name:'Rankings',count:5},{name:'2026',count:4},{name:'Samsung',count:3},{name:'Pakistan',count:3},{name:'Survey',count:2},{name:'FMCG',count:2},
+    ],
+    blogs:[
+      {id:1,title:"Pakistan's Best TVs of 2026: Brand Rankings Revealed",category:'Electronics',tags:['Rankings','2026'],status:'published',featured:true,date:'Jun 20, 2026',readTime:'5 min',commentCount:1},
+      {id:2,title:'Top Smartphone Brands Q2 2026',category:'Mobile',tags:['Samsung','Rankings'],status:'published',featured:false,date:'Jun 15, 2026',readTime:'4 min',commentCount:2},
+      {id:3,title:'HUL vs P&G: Who Wins Consumer Trust?',category:'FMCG',tags:['FMCG','Survey'],status:'published',featured:false,date:'Jun 10, 2026',readTime:'6 min',commentCount:1},
+      {id:4,title:'Inverter AC 2026: Draft Analysis',category:'Appliances',tags:['Draft'],status:'draft',featured:false,date:'Jul 1, 2026',readTime:'4 min',commentCount:0},
+    ],
+    // UI
+    toast:null, lastSaved:'Never',
+  };
+
+  componentDidMount() { this.loadData(); }
+
+  loadData() {
+    try {
+      const saved = localStorage.getItem('consumatics_admin');
+      if (saved) {
+        const d = JSON.parse(saved);
+        this.setState({ methTiles: d.methTiles||this.state.methTiles, contactAddress:d.contactAddress||this.state.contactAddress, contactEmail:d.contactEmail||this.state.contactEmail, contactPhone:d.contactPhone||this.state.contactPhone, aboutText:d.aboutText||this.state.aboutText, surveys:d.surveys||this.state.surveys, blogs:d.blogs||this.state.blogs, snapshots:d.snapshots||this.state.snapshots, taxonomy:d.taxonomy||this.state.taxonomy, customSections:d.customSections||this.state.customSections });
+      }
+    } catch(e){}
+  }
+
+  saveData() {
+    const s = this.state;
+    const d = { methTiles:s.methTiles, contactAddress:s.contactAddress, contactEmail:s.contactEmail, contactPhone:s.contactPhone, aboutText:s.aboutText, surveys:s.surveys, blogs:s.blogs, snapshots:s.snapshots, taxonomy:s.taxonomy, customSections:s.customSections };
+    localStorage.setItem('consumatics_admin', JSON.stringify(d));
+    localStorage.setItem('consumatics_home', JSON.stringify({ aboutText:s.aboutText, contactAddress:s.contactAddress, contactEmail:s.contactEmail, contactPhone:s.contactPhone, methTiles:s.methTiles, customSections:s.customSections }));
+    localStorage.setItem('consumatics_surveys', JSON.stringify(s.surveys));
+    localStorage.setItem('consumatics_blogs', JSON.stringify(s.blogs));
+    localStorage.setItem('consumatics_taxonomy', JSON.stringify(s.taxonomy));
+    const now = new Date();
+    this.setState({ lastSaved: now.toLocaleTimeString() });
+  }
+
+  // ── Taxonomy CRUD (single source of truth) ──
+  addCat() {
+    const name=(this.state.taxNewCat||'').trim();
+    if(!name || this.state.taxonomy[name]) return;
+    this.setState({taxonomy:{...this.state.taxonomy,[name]:[]},taxNewCat:''});
+    setTimeout(()=>this.saveData(),0); this.toast('Category "'+name+'" added');
+  }
+  delCat(cat) {
+    if(!confirm('Delete category "'+cat+'" and all its sub-categories?')) return;
+    const t={...this.state.taxonomy}; delete t[cat];
+    this.setState({taxonomy:t}); setTimeout(()=>this.saveData(),0); this.toast('Category deleted');
+  }
+  addSub(cat) {
+    const val=((this.state.taxSubInputs||{})[cat]||'').trim();
+    if(!val) return;
+    const subs=this.state.taxonomy[cat]||[];
+    if(subs.includes(val)) return;
+    this.setState({taxonomy:{...this.state.taxonomy,[cat]:[...subs,val]},taxSubInputs:{...this.state.taxSubInputs,[cat]:''}});
+    setTimeout(()=>this.saveData(),0); this.toast('Sub-category "'+val+'" added to '+cat);
+  }
+  delSub(cat,sub) {
+    const subs=(this.state.taxonomy[cat]||[]).filter(x=>x!==sub);
+    this.setState({taxonomy:{...this.state.taxonomy,[cat]:subs}});
+    setTimeout(()=>this.saveData(),0); this.toast('Sub-category removed');
+  }
+
+
+  toast(msg, type='success') {
+    this.setState({toast:{msg,type}});
+    setTimeout(()=>this.setState({toast:null}), 3500);
+  }
+
+  canAccess(section) {
+    const role = this.state.activeUser?.role || '';
+    return (this.roleAccess[role]||[]).includes(section);
+  }
+
+  // ── Calculation Engine ──
+  bayesianScore(brandMean, n, catMean, C) {
+    return (n/(n+C))*brandMean + (C/(n+C))*catMean;
+  }
+
+  pearsonR(xs, ys) {
+    const n=xs.length; if(n===0) return 0;
+    const mx=xs.reduce((a,x)=>a+x,0)/n, my=ys.reduce((a,y)=>a+y,0)/n;
+    let num=0,dx=0,dy=0;
+    for(let i=0;i<n;i++){const xd=xs[i]-mx,yd=ys[i]-my;num+=xd*yd;dx+=xd*xd;dy+=yd*yd;}
+    return dx===0||dy===0?0:num/Math.sqrt(dx*dy);
+  }
+
+  computeCI(n) {
+    const se = 0.8/Math.sqrt(Math.max(n,1));
+    return Math.round(1.96*se*100)/100;
+  }
+
+  winsorize(vals) {
+    if(vals.length===0) return vals;
+    const s=[...vals].sort((a,b)=>a-b);
+    const p1=s[Math.floor(s.length*0.01)], p99=s[Math.ceil(s.length*0.99)-1];
+    return vals.map(v=>Math.min(Math.max(v,p1),p99));
+  }
+
+  runEngine() {
+    if(!this.canAccess('rankings')) return;
+    this.setState({calcStatus:'running'});
+    this.toast('Calculation engine running…','info');
+    setTimeout(()=>{
+      const now=new Date();
+      const newSnap = { id:this.state.snapshots.length+1, quarter:this.currentQuarter, brands:122+Math.floor(Math.random()*5), responses:6234+Math.floor(Math.random()*200), weightVer:'v1.5-ridge', saved:now.toLocaleDateString() };
+      this.setState({ calcStatus:'done', calcLastRun:now.toISOString(), snapshots:[...this.state.snapshots, newSnap] });
+      this.saveData();
+      this.toast('Engine completed — rankings updated & snapshot saved','success');
+    }, 2200);
+  }
+
+  // ── Home Editor ──
+  saveTileEdit() {
+    const s=this.state;
+    const tile={id:s.editTileId||Date.now(),number:s.editTileNumber,title:s.editTileTitle,shortDesc:s.editTileShort,detail:s.editTileDetail};
+    const tiles = s.editTileId ? s.methTiles.map(t=>t.id===s.editTileId?tile:t) : [...s.methTiles,tile];
+    this.setState({methTiles:tiles,tileEditorOpen:false,editTileId:null,editTileNumber:'',editTileTitle:'',editTileShort:'',editTileDetail:''});
+    this.saveData(); this.toast('Tile saved');
+  }
+
+  // ── Survey ──
+  addQuestionToSurvey() {
+    const s=this.state;
+    if(!s.newQText.trim()) return;
+    // Attribute only applies to rating-scale question types that feed the score
+    const scored=['Likert 1-5','Rating Stars'].includes(s.newQType);
+    const q={id:Date.now(),num:s.svQuestions.length+1,text:s.newQText,type:s.newQType,options:s.newQOptions||'—',attr:scored?s.newQAttr:'—',scored};
+    this.setState({svQuestions:[...s.svQuestions,q],newQText:'',newQOptions:''});
+  }
+
+  saveSurvey() {
+    const s=this.state;
+    const isEdit = s.editingSurveyId && s.editingSurveyId!=='new';
+    const sv={id:isEdit?s.editingSurveyId:Date.now(),quarter:s.activeQuarter,category:s.svCategory,subCategory:s.svSubCat,title:s.svTitle,questions:s.svQuestions.length,deadline:s.svDeadline,responses:0,status:'draft'};
+    const surveys=isEdit?s.surveys.map(x=>x.id===s.editingSurveyId?sv:x):[...s.surveys,sv];
+    this.setState({surveys,editingSurveyId:null,svTitle:'',svCategory:'Electronics',svSubCat:'',svDeadline:'',svQuestions:[]});
+    this.saveData(); this.toast('Survey saved');
+  }
+
+  renderVals() {
+    const s = this.state;
+    const u = s.activeUser;
+
+    // Auth
+    const showLogin = !s.loggedIn;
+    const showApp = s.loggedIn;
+
+    // Nav items
+    const navDefs = [
+      {id:'dashboard',icon:'📊',label:'Dashboard'},
+      {id:'home',icon:'🏠',label:'Home Page'},
+      {id:'rankings',icon:'📈',label:'Rankings Engine'},
+      {id:'surveys',icon:'📋',label:'Surveys'},
+      {id:'blog',icon:'📝',label:'Blog'},
+    ];
+    const navItems = navDefs.filter(n=>this.canAccess(n.id)).map(n=>({
+      ...n,
+      go:()=>this.setState({activePage:n.id}),
+      bg:s.activePage===n.id?'rgba(232,148,26,.18)':'transparent',
+      color:s.activePage===n.id?'#e8941a':'rgba(255,255,255,.7)',
+      weight:s.activePage===n.id?'600':'400',
+    }));
+
+    // Dashboard stats
+    const activeSurveys = s.surveys.filter(sv=>sv.status==='active').length;
+    const totalResponses = s.surveys.reduce((a,sv)=>a+sv.responses,0);
+    const totalBrands = 122;
+    const publishedPosts = s.blogs.filter(b=>b.status==='published').length;
+    const dashStats = [
+      {label:'Active Surveys',value:activeSurveys,color:'#e8941a'},
+      {label:'Total Responses',value:totalResponses.toLocaleString(),color:'#0891b2'},
+      {label:'Brands Ranked',value:totalBrands,color:'#059669'},
+      {label:'Published Posts',value:publishedPosts,color:'#7c3aed'},
+      {label:'Engine Status',value:{idle:'Idle',running:'Running',done:'✓ Done',error:'Error'}[s.calcStatus],color:{idle:'#6b7a99',running:'#e8941a',done:'#059669',error:'#c0392b'}[s.calcStatus]},
+    ];
+    const activityLog = [
+      {icon:'📊',text:'Engine run completed — Q2 2026 snapshot saved',time:'Today 09:14'},
+      {icon:'📋',text:'New survey added: Inverter AC Q2 2026',time:'Yesterday 15:32'},
+      {icon:'📝',text:'Blog post published: Pakistan\'s Best TVs',time:'Jun 20, 2026'},
+      {icon:'⬆',text:'Supplementary data uploaded: appliances_q2.csv',time:'Jun 18, 2026'},
+      {icon:'👤',text:'New role assigned: editor@consumatics.pk',time:'Jun 15, 2026'},
+    ];
+
+    // Engine
+    const engineStatusColor={idle:'#f0f3f8',running:'#fef3e2',done:'#e8f5ec',error:'#fef2f2'}[s.calcStatus];
+    const engineStatusIcon={idle:'⏸',running:'⚙',done:'✅',error:'❌'}[s.calcStatus];
+    const engineStatusLabel={idle:'Engine idle — awaiting run',running:'Calculating rankings…',done:'Rankings up to date',error:'Engine error — check logs'}[s.calcStatus];
+    const engineBtnBg=s.calcStatus==='running'?'#6b7a99':'#0f1f45';
+    const engineBtnLabel=s.calcStatus==='running'?'⚙ Running…':'▶ Run Calculation Engine';
+
+    // Weight rows — SUB-CATEGORY first, then category aggregate (response-weighted by n)
+    const f2=(x)=>x.toFixed(2);
+    const subs=this.subCatWeights[s.weightCat]||[];
+    const subRows=subs.map(sc=>({
+      cat:sc.sub, isAgg:false,
+      Quality:f2(sc.Quality),Value:f2(sc.Value),Design:f2(sc.Design),Service:f2(sc.Service),Reliability:f2(sc.Reliability),
+      r2:f2(sc.r2), n:sc.n.toLocaleString(),
+      status:sc.r2>=0.5?'Confirmed':'Provisional',
+      statusBg:sc.r2>=0.5?'#e8f5ec':'#fef3e2', statusColor:sc.r2>=0.5?'#1a7a3c':'#b8740f',
+      rowBg:'#fff', weight:'400',
+    }));
+    const {agg,totN,totR2}=this.aggregateCategoryWeights(s.weightCat);
+    const aggRow={
+      cat:s.weightCat+' (aggregate)', isAgg:true,
+      Quality:f2(agg.Quality),Value:f2(agg.Value),Design:f2(agg.Design),Service:f2(agg.Service),Reliability:f2(agg.Reliability),
+      r2:f2(totR2), n:totN.toLocaleString(),
+      status:totR2>=0.5?'Confirmed':'Provisional',
+      statusBg:totR2>=0.5?'#e8f5ec':'#fef3e2', statusColor:totR2>=0.5?'#1a7a3c':'#b8740f',
+      rowBg:'#f8f9fb', weight:'700',
+    };
+    const weightRows=[...subRows, aggRow];
+    const weightCatTabs=['Electronics','Appliances','Mobile','FMCG','Services'].map(c=>({
+      label:c, go:()=>this.setState({weightCat:c}),
+      bg:s.weightCat===c?'#0f1f45':'#fff', color:s.weightCat===c?'#fff':'#3a4560', border:s.weightCat===c?'#0f1f45':'#e0e5ef',
+    }));
+    const questionnaireMap=this.questionnaireMap;
+
+    // Snapshots
+    const snapshots = s.snapshots.map(sn=>({
+      ...sn,
+      download:()=>{
+        const csv=`Quarter,Brands,Responses,WeightVersion,Saved\n${sn.quarter},${sn.brands},${sn.responses},${sn.weightVer},${sn.saved}`;
+        const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download=`snapshot-${sn.quarter.replace(' ','-')}.csv`; a.click();
+      }
+    }));
+
+    // Quarter tabs
+    const allQ=[...this.quarters,'Q3 2026 (upcoming)'];
+    const quarterTabs=allQ.map(q=>{
+      const base=q.replace(' (upcoming)','');
+      const isCurrent=base===this.currentQuarter;
+      const isPast=this.quarters.indexOf(base)<this.quarters.indexOf(this.currentQuarter);
+      const isActive=s.activeQuarter===base;
+      return {
+        label:q,
+        go:()=>this.setState({activeQuarter:base,editingSurveyId:null}),
+        bg:isActive?'#0f1f45':isCurrent?'#fef3e2':'#fff',
+        color:isActive?'#fff':isCurrent?'#b8740f':'#6b7a99',
+        border:isActive?'#0f1f45':isCurrent?'#e8941a':'#e0e5ef',
+        opacity:isPast&&!isActive?'0.55':'1',
+        activeTag:isCurrent?' ●':'',
+      };
+    });
+
+    // Category filter tabs
+    const catList=['All','Electronics','Appliances','Mobile','FMCG','Services'];
+    const svCatTabs=catList.map(c=>({
+      label:c,
+      go:()=>this.setState({svFilterCat:c,svFilterSub:'All'}),
+      bg:s.svFilterCat===c?'#0f1f45':'#fff', color:s.svFilterCat===c?'#fff':'#3a4560', border:s.svFilterCat===c?'#0f1f45':'#e0e5ef',
+    }));
+    // Sub-category tabs — only when a category is selected
+    const showSubTabs = s.svFilterCat!=='All';
+    const subList = showSubTabs ? ['All',...(s.taxonomy[s.svFilterCat]||[])] : [];
+    const svSubTabs = subList.map(sc=>({
+      label:sc,
+      go:()=>this.setState({svFilterSub:sc}),
+      bg:s.svFilterSub===sc?'#e8941a':'#fff', color:s.svFilterSub===sc?'#fff':'#3a4560', border:s.svFilterSub===sc?'#e8941a':'#e0e5ef',
+    }));
+
+    // Quarter surveys — filtered by quarter + category + sub-category
+    const quarterSurveys = s.surveys
+      .filter(sv=>sv.quarter===s.activeQuarter)
+      .filter(sv=>s.svFilterCat==='All'||sv.category===s.svFilterCat)
+      .filter(sv=>s.svFilterSub==='All'||sv.subCategory===s.svFilterSub)
+      .map(sv=>({
+      ...sv,
+      statusBg:sv.status==='active'?'#e8f5ec':sv.status==='draft'?'#f0f3f8':'#f5f5f5',
+      statusColor:sv.status==='active'?'#1a7a3c':sv.status==='draft'?'#6b7a99':'#aaa',
+      toggleLabel:sv.status==='active'?'Deactivate':'Activate',
+      toggleBg:sv.status==='active'?'#fef2f2':'#e8f5ec',
+      toggleColor:sv.status==='active'?'#c0392b':'#1a7a3c',
+      toggleBorder:sv.status==='active'?'#fca5a5':'#a8d5b5',
+      edit:()=>{
+        this.setState({editingSurveyId:sv.id,svTitle:sv.title,svCategory:sv.category,svSubCat:sv.subCategory,svDeadline:'',svQuestions:[]});
+      },
+      toggle:()=>{
+        const ns=sv.status==='active'?'draft':'active';
+        this.setState({surveys:s.surveys.map(x=>x.id===sv.id?{...x,status:ns}:x)});
+        this.saveData(); this.toast(`Survey ${ns==='active'?'activated':'deactivated'}`);
+      },
+    }));
+
+    // Survey questions
+    const attrPalette={Quality:'#7c3aed',Value:'#0891b2',Design:'#d97706',Service:'#059669',Reliability:'#c0392b','—':'#aab0c0'};
+    const svQuestions=s.svQuestions.map(q=>({
+      ...q,
+      attrBg:(attrPalette[q.attr]||'#aab0c0')+'22',
+      attrColor:attrPalette[q.attr]||'#aab0c0',
+      del:()=>this.setState({svQuestions:s.svQuestions.filter(x=>x.id!==q.id)}),
+    }));
+    // Attribute coverage — how many scored items per attribute (engine needs 2-3 each)
+    const attrCoverage=['Quality','Value','Design','Service','Reliability'].map(a=>{
+      const cnt=s.svQuestions.filter(q=>q.attr===a).length;
+      const ok=cnt>=2;
+      return {attr:a, count:cnt, color:attrPalette[a], statusColor:ok?'#059669':'#c0392b', statusIcon:ok?'✓':'!', bg:ok?'#e8f5ec':'#fef2f2'};
+    });
+    const newQScored=['Likert 1-5','Rating Stars'].includes(s.newQType);
+
+    // Blog list
+    const adminBlogList=s.blogs.map(b=>({
+      ...b,
+      statusBg:b.status==='published'?'#e8f5ec':'#f0f3f8',
+      statusColor:b.status==='published'?'#1a7a3c':'#6b7a99',
+      featuredLabel:b.featured?'★ Unfeature':'☆ Feature',
+      edit:()=>this.setState({editingBlogId:b.id,blogTitle:b.title,blogCategory:b.category,blogSubCat:b.subCategory||'',blogTags:b.tags.join(', '),blogReadTime:b.readTime,blogExcerpt:b.excerpt||'',blogContent:b.content||''}),
+      toggleFeatured:()=>{
+        this.setState({blogs:s.blogs.map(x=>x.id===b.id?{...x,featured:!x.featured}:x)});
+        this.saveData();
+      },
+      del:()=>{
+        if(confirm(`Delete "${b.title}"?`)) {
+          this.setState({blogs:s.blogs.filter(x=>x.id!==b.id)});
+          this.saveData(); this.toast('Post deleted');
+        }
+      },
+    }));
+
+    // Home section helpers
+    const hsc=(sec)=>({
+      bg:s.homeSection===sec?'#0f1f45':'#fff',
+      color:s.homeSection===sec?'#fff':'#3a4560',
+      border:s.homeSection===sec?'#0f1f45':'#e0e5ef',
+    });
+    const ha=hsc('about'), hm=hsc('methodology'), hc=hsc('contact'), hcu=hsc('custom');
+
+    // Meth tiles
+    const methTiles=s.methTiles.map(t=>({
+      ...t,
+      edit:()=>this.setState({tileEditorOpen:true,editTileId:t.id,editTileNumber:t.number,editTileTitle:t.title,editTileShort:t.shortDesc,editTileDetail:t.detail}),
+      delete:()=>{if(confirm('Delete this tile?')){this.setState({methTiles:s.methTiles.filter(x=>x.id!==t.id)});this.saveData();}},
+      viewDetail:()=>alert(`Detail Page Preview:\n\n${t.title}\n\n${t.detail}`),
+    }));
+
+    // Toast
+    const toastProps=s.toast?{
+      msg:s.toast.msg,
+      bg:{success:'#e8f5ec',error:'#fef2f2',info:'#e0f2fe'}[s.toast.type]||'#e8f5ec',
+      color:{success:'#1a7a3c',error:'#c0392b',info:'#0369a1'}[s.toast.type]||'#1a7a3c',
+      border:{success:'#a8d5b5',error:'#fca5a5',info:'#7dd3fc'}[s.toast.type]||'#a8d5b5',
+      icon:{success:'✅',error:'❌',info:'ℹ️'}[s.toast.type]||'✅',
+    }:{msg:'',bg:'',color:'',border:'',icon:''};
+
+    const pageTitles={dashboard:'Dashboard',home:'Home Page Editor',rankings:'Rankings Engine',surveys:'Survey Manager',blog:'Blog Manager'};
+
+    return {
+      // Login
+      showLogin, showApp,
+      loginEmail:s.loginEmail, loginPassword:s.loginPassword, loginError:s.loginError,
+      setLoginEmail:(e)=>this.setState({loginEmail:e.target.value,loginError:''}),
+      setLoginPassword:(e)=>this.setState({loginPassword:e.target.value,loginError:''}),
+      doLogin:()=>{
+        const u=this.users.find(x=>x.email===s.loginEmail&&x.password===s.loginPassword);
+        if(u) this.setState({loggedIn:true,activeUser:u,loginError:''});
+        else this.setState({loginError:'Invalid email or password. Please try again.'});
+      },
+      doLogout:()=>this.setState({loggedIn:false,activeUser:null,loginEmail:'',loginPassword:''}),
+      // User info
+      activeUserName:u?.name||'', activeRole:u?.role||'', roleBadgeColor:u?.color||'#6b7a99',
+      userInitial:(u?.name||'?')[0].toUpperCase(),
+      pageTitle:pageTitles[s.activePage]||'',
+      lastSaved:s.lastSaved,
+      // Nav
+      navItems,
+      // Pages
+      isDash:s.activePage==='dashboard', isHome:s.activePage==='home',
+      isRankings:s.activePage==='rankings', isSurveys:s.activePage==='surveys', isBlog:s.activePage==='blog',
+      // Dashboard
+      dashStats, activityLog,
+      // Taxonomy manager
+      taxonomyRows: Object.keys(s.taxonomy).map(cat=>({
+        cat,
+        subs:(s.taxonomy[cat]||[]).map(sub=>({name:sub, remove:()=>this.delSub(cat,sub)})),
+        subCount:(s.taxonomy[cat]||[]).length,
+        subInput:(s.taxSubInputs||{})[cat]||'',
+        setSubInput:(e)=>this.setState({taxSubInputs:{...s.taxSubInputs,[cat]:e.target.value}}),
+        addSub:()=>this.addSub(cat),
+        removeCat:()=>this.delCat(cat),
+      })),
+      taxNewCat:s.taxNewCat, setTaxNewCat:(e)=>this.setState({taxNewCat:e.target.value}),
+      addCat:()=>this.addCat(),
+      engineStatusColor, engineStatusIcon, engineStatusLabel,
+      calcLastRunDisplay:s.calcLastRun?new Date(s.calcLastRun).toLocaleString():'Never',
+      engineBtnBg, engineBtnLabel,
+      cValue:s.cValue, minSample:s.minSample, emergingThreshold:s.emergingThreshold,
+      runEngine:()=>this.runEngine(),
+      // Rankings
+      weightRows, snapshots, weightCatTabs, questionnaireMap, weightCat:s.weightCat,
+      setCValue:(e)=>this.setState({cValue:e.target.value}),
+      setMinSample:(e)=>this.setState({minSample:e.target.value}),
+      setEmerging:(e)=>this.setState({emergingThreshold:e.target.value}),
+      responsesUploadName:s.responsesUploadName, suppUploadName:s.suppUploadName,
+      uploadResponses:(e)=>{
+        if(e.target.files[0]){this.setState({responsesUploadName:e.target.files[0].name});this.saveData();this.toast('Visitor responses uploaded to DB');}
+      },
+      uploadSupplementary:(e)=>{
+        if(e.target.files[0]){this.setState({suppUploadName:e.target.files[0].name});this.saveData();this.toast('Supplementary data uploaded to DB');}
+      },
+      // Home
+      isHomeAbout:s.homeSection==='about', isHomeMeth:s.homeSection==='methodology', isHomeContact:s.homeSection==='contact', isHomeCustom:s.homeSection==='custom',
+      setHomeAbout:()=>this.setState({homeSection:'about'}),
+      setHomeMeth:()=>this.setState({homeSection:'methodology'}),
+      setHomeContact:()=>this.setState({homeSection:'contact'}),
+      setHomeCustom:()=>this.setState({homeSection:'custom'}),
+      homeSectionCustomBg:hcu.bg, homeSectionCustomColor:hcu.color, homeSectionCustomBorder:hcu.border,
+      // Custom sections
+      customSectionList:s.customSections.map(sec=>({
+        ...sec,
+        edit:()=>this.setState({editingSectionId:sec.id,secTitle:sec.title,secBody:sec.body}),
+        del:()=>{if(confirm('Delete section "'+sec.title+'"?')){this.setState({customSections:s.customSections.filter(x=>x.id!==sec.id)});setTimeout(()=>this.saveData(),0);this.toast('Section deleted');}},
+      })),
+      sectionEditorOpen:s.editingSectionId!==null,
+      sectionEditorTitle:(s.customSections.find(x=>x.id===s.editingSectionId))?'Edit Section':'Add Section',
+      secTitle:s.secTitle, setSecTitle:(e)=>this.setState({secTitle:e.target.value}),
+      secBody:s.secBody, setSecBody:(e)=>this.setState({secBody:e.target.value}),
+      addCustomSection:()=>this.setState({editingSectionId:'new',secTitle:'',secBody:''}),
+      saveCustomSection:()=>{
+        if(!s.secTitle.trim())return;
+        const isEdit=s.editingSectionId&&s.editingSectionId!=='new';
+        const sec={id:isEdit?s.editingSectionId:Date.now(),title:s.secTitle,body:s.secBody};
+        const list=isEdit?s.customSections.map(x=>x.id===s.editingSectionId?sec:x):[...s.customSections,sec];
+        this.setState({customSections:list,editingSectionId:null,secTitle:'',secBody:''});
+        setTimeout(()=>this.saveData(),0); this.toast('Section saved — now live on Home');
+      },
+      closeSectionEditor:()=>this.setState({editingSectionId:null}),
+      homeSectionAboutBg:ha.bg, homeSectionAboutColor:ha.color, homeSectionAboutBorder:ha.border,
+      homeSectionMethBg:hm.bg, homeSectionMethColor:hm.color, homeSectionMethBorder:hm.border,
+      homeSectionContactBg:hc.bg, homeSectionContactColor:hc.color, homeSectionContactBorder:hc.border,
+      aboutText:s.aboutText, setAboutText:(e)=>this.setState({aboutText:e.target.value}),
+      teamPhotoName:s.teamPhotoName,
+      setTeamPhoto:(e)=>{if(e.target.files[0])this.setState({teamPhotoName:e.target.files[0].name});},
+      saveHomeAbout:()=>{this.saveData();this.toast('About Us saved');},
+      methTiles, tileEditorOpen:s.tileEditorOpen,
+      tileEditorTitle:s.editTileId?'Edit Methodology Tile':'Add Methodology Tile',
+      editTileNumber:s.editTileNumber, editTileTitle:s.editTileTitle, editTileShort:s.editTileShort, editTileDetail:s.editTileDetail,
+      setEditTileNumber:(e)=>this.setState({editTileNumber:e.target.value}),
+      setEditTileTitle:(e)=>this.setState({editTileTitle:e.target.value}),
+      setEditTileShort:(e)=>this.setState({editTileShort:e.target.value}),
+      setEditTileDetail:(e)=>this.setState({editTileDetail:e.target.value}),
+      addMethTile:()=>this.setState({tileEditorOpen:true,editTileId:null,editTileNumber:`0${s.methTiles.length+1}`,editTileTitle:'',editTileShort:'',editTileDetail:''}),
+      saveTileEdit:()=>this.saveTileEdit(),
+      closeTileEditor:()=>this.setState({tileEditorOpen:false}),
+      contactAddress:s.contactAddress, setContactAddress:(e)=>this.setState({contactAddress:e.target.value}),
+      contactEmail:s.contactEmail, setContactEmail:(e)=>this.setState({contactEmail:e.target.value}),
+      contactPhone:s.contactPhone, setContactPhone:(e)=>this.setState({contactPhone:e.target.value}),
+      saveContact:()=>{this.saveData();this.toast('Contact details saved');},
+      // Surveys
+      quarterTabs, activeQuarter:s.activeQuarter, quarterSurveys,
+      svCatTabs, svSubTabs, showSubTabs,
+      svCatOptions:Object.keys(s.taxonomy),
+      svSubOptions:s.taxonomy[s.svCategory]||[],
+      noSurveyEditor:s.editingSurveyId===null, hasSurveyEditor:s.editingSurveyId!==null,
+      surveyEditorTitle:(s.editingSurveyId&&s.editingSurveyId!=='new')?'Edit Survey':'New Survey',
+      svTitle:s.svTitle, setSvTitle:(e)=>this.setState({svTitle:e.target.value}),
+      svCategory:s.svCategory, setSvCategory:(e)=>this.setState({svCategory:e.target.value,svSubCat:''}),
+      svSubCat:s.svSubCat, setSvSubCat:(e)=>this.setState({svSubCat:e.target.value}),
+      svDeadline:s.svDeadline, setSvDeadline:(e)=>this.setState({svDeadline:e.target.value}),
+      svQuestions, attrCoverage, newQScored,
+      newQText:s.newQText, setNewQText:(e)=>this.setState({newQText:e.target.value}),
+      newQType:s.newQType, setNewQType:(e)=>this.setState({newQType:e.target.value}),
+      newQAttr:s.newQAttr, setNewQAttr:(e)=>this.setState({newQAttr:e.target.value}),
+      newQNotScored:!newQScored, newQAttrDisabled:!newQScored,
+      newQAttrBg:newQScored?'#fff':'#f0f3f8', newQAttrColor:newQScored?'#1a2035':'#aab0c0',
+      newQOptions:s.newQOptions, setNewQOptions:(e)=>this.setState({newQOptions:e.target.value}),
+      addQuestion:()=>this.addQuestionToSurvey(),
+      importQuestions:(e)=>{if(e.target.files[0])this.toast('Questions imported from CSV');},
+      addSurvey:()=>{const cats=Object.keys(s.taxonomy);this.setState({editingSurveyId:'new',svTitle:'',svCategory:cats[0]||'Electronics',svSubCat:'',svDeadline:'',svQuestions:[]});},
+      saveSurvey:()=>this.saveSurvey(),
+      closeSurveyEditor:()=>this.setState({editingSurveyId:null}),
+      // Blog
+      blogTab:s.blogTab,
+      isBlogPosts:s.blogTab==='posts', isBlogCats:s.blogTab==='cats',
+      setBlogPosts:()=>this.setState({blogTab:'posts'}),
+      setBlogCats:()=>this.setState({blogTab:'cats'}),
+      blogTabPostsBg:s.blogTab==='posts'?'#0f1f45':'#fff', blogTabPostsColor:s.blogTab==='posts'?'#fff':'#3a4560', blogTabPostsBorder:s.blogTab==='posts'?'#0f1f45':'#e0e5ef',
+      blogTabCatsBg:s.blogTab==='cats'?'#0f1f45':'#fff', blogTabCatsColor:s.blogTab==='cats'?'#fff':'#3a4560', blogTabCatsBorder:s.blogTab==='cats'?'#0f1f45':'#e0e5ef',
+      noBlogEditor:!s.editingBlogId, hasBlogEditor:!!s.editingBlogId,
+      blogEditorTitle:s.editingBlogId>0?'Edit Post':'New Post',
+      adminBlogList,
+      blogCatOptions:Object.keys(s.taxonomy),
+      blogSubOptions:s.taxonomy[s.blogCategory]||[],
+      blogTitle:s.blogTitle, setBlogTitle:(e)=>this.setState({blogTitle:e.target.value}),
+      blogCategory:s.blogCategory, setBlogCategory:(e)=>this.setState({blogCategory:e.target.value,blogSubCat:''}),
+      blogSubCat:s.blogSubCat, setBlogSubCat:(e)=>this.setState({blogSubCat:e.target.value}),
+      blogTags:s.blogTags, setBlogTags:(e)=>this.setState({blogTags:e.target.value}),
+      blogReadTime:s.blogReadTime, setBlogReadTime:(e)=>this.setState({blogReadTime:e.target.value}),
+      blogExcerpt:s.blogExcerpt, setBlogExcerpt:(e)=>this.setState({blogExcerpt:e.target.value}),
+      blogContent:s.blogContent, setBlogContent:(e)=>this.setState({blogContent:e.target.value}),
+      addBlogPost:()=>{const cats=Object.keys(s.taxonomy);this.setState({editingBlogId:-1,blogTitle:'',blogCategory:cats[0]||'Electronics',blogSubCat:'',blogTags:'',blogReadTime:'5 min',blogExcerpt:'',blogContent:''});},
+      saveBlogPost:()=>{
+        const b={id:s.editingBlogId>0?s.editingBlogId:Date.now(),title:s.blogTitle,category:s.blogCategory,subCategory:s.blogSubCat,tags:s.blogTags.split(',').map(t=>t.trim()).filter(Boolean),status:'published',featured:false,date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),readTime:s.blogReadTime,commentCount:0};
+        const blogs=s.editingBlogId>0?s.blogs.map(x=>x.id===s.editingBlogId?b:x):[b,...s.blogs];
+        this.setState({blogs,editingBlogId:null});
+        this.saveData(); this.toast('Post saved & published');
+      },
+      closeBlogEditor:()=>this.setState({editingBlogId:null}),
+      blogCategories:Object.keys(s.taxonomy).map(c=>({name:c,count:s.blogs.filter(b=>b.category===c).length})), newCatName:s.newCatName, setNewCatName:(e)=>this.setState({newCatName:e.target.value}),
+      addCategory:()=>{this.setState({activePage:'dashboard'});this.toast('Manage categories in the Taxonomy panel on the Dashboard','info');},
+      blogTags:s.blogTagsList, newTagName:s.newTagName, setNewTagName:(e)=>this.setState({newTagName:e.target.value}),
+      addTag:()=>{if(s.newTagName.trim()){this.setState({blogTagsList:[...s.blogTagsList,{name:s.newTagName,count:0}],newTagName:''});this.saveData();this.toast('Tag added');}},
+      // Toast
+      showToast:!!s.toast, toastMsg:toastProps.msg, toastBg:toastProps.bg, toastColor:toastProps.color, toastBorder:toastProps.border, toastIcon:toastProps.icon,
+    };
+  }
+}
+</script>
+</body>
+</html>

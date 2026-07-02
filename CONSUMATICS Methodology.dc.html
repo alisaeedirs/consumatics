@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <style>
+    doc-page:not(:defined){visibility:hidden}
+    body{margin:0;font-family:'DM Sans',sans-serif;color:#1a2035}
+    h1,h2,h3,h4{font-family:'DM Serif Display',Georgia,serif;color:#0f1f45;margin:0}
+    p{font-size:14.5px;line-height:1.68;color:#2a3550;margin:0 0 12px}
+    li{font-size:14.5px;line-height:1.6;color:#2a3550;margin-bottom:5px}
+    table{width:100%;border-collapse:collapse;margin:6px 0 4px}
+    th{font-family:'DM Sans';font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#6b7a99;text-align:left;padding:7px 9px;border-bottom:2px solid #0f1f45}
+    td{font-size:13px;color:#2a3550;padding:7px 9px;border-bottom:1px solid #e0e5ef}
+    .formula{background:#f4f6fa;border-left:3px solid #e8941a;border-radius:4px;padding:13px 16px;font-family:'DM Sans';font-size:14px;color:#0f1f45;margin:10px 0 14px;line-height:1.5}
+    .step-num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#e8941a;color:#fff;font-family:'DM Sans';font-size:13px;font-weight:700;flex-shrink:0}
+    .note{background:#fff8ee;border:1px solid #f0d9b0;border-radius:5px;padding:11px 14px;font-size:13px;color:#7a5a1a;line-height:1.55;margin:10px 0}
+    .kicker{font-family:'DM Sans';font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#e8941a;margin-bottom:5px}
+    code{font-family:'DM Sans';background:#eef1f6;padding:1px 6px;border-radius:3px;font-size:13px;color:#0f1f45;font-weight:600}
+  </style>
+</helmet>
+
+<x-import component-from-global-scope="doc-page" from="./doc-page.js" size="letter" margin="0.8in" hint-size="100%,100%">
+
+  <!-- Running header -->
+  <div slot="header" style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #e0e5ef;font-family:'DM Sans'">
+    <div style="display:flex;align-items:center;gap:8px">
+      <div style="width:22px;height:22px;border-radius:5px;background:#e8941a;display:flex;align-items:center;justify-content:center"><span style="font-family:'DM Serif Display';font-size:14px;color:#fff;line-height:1;margin-top:1px">C</span></div>
+      <span style="font-size:12px;font-weight:600;color:#0f1f45;letter-spacing:.5px">CONSUMATICS</span>
+    </div>
+    <span style="font-size:11px;color:#9aa4bc">Research &amp; Calculation Methodology</span>
+  </div>
+  <div slot="footer" style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-top:1px solid #e0e5ef;font-family:'DM Sans';font-size:10px;color:#9aa4bc">
+    <span>© 2026 CONSUMATICS · Independent Consumer Research · Karachi, Pakistan</span>
+    <span>Version 1.5 · July 2026</span>
+  </div>
+
+  <!-- TITLE -->
+  <div style="margin-bottom:8px">
+    <div class="kicker">Methodology White Paper</div>
+    <h1 style="font-size:32px;line-height:1.15;margin-bottom:10px">From Survey Response to Ranking</h1>
+    <p style="font-size:15.5px;color:#6b7a99;margin-bottom:4px">How CONSUMATICS converts individual survey answers into transparent, statistically-grounded brand rankings — the complete calculation engine, step by step.</p>
+  </div>
+
+  <hr style="border:none;border-top:2px solid #0f1f45;margin:14px 0 18px" />
+
+  <h2 style="font-size:19px;margin-bottom:8px">Overview: the seven-stage pipeline</h2>
+  <p>Every published ranking is the output of a fixed, auditable pipeline. Raw answers enter at Stage 1; a rank position leaves at Stage 7. Each stage is deterministic and reproducible — given the same response data and parameter set, the engine always returns the same ranking.</p>
+
+  <table>
+    <thead><tr><th style="width:34px">#</th><th>Stage</th><th>Input → Output</th></tr></thead>
+    <tbody>
+      <tr><td><strong>1</strong></td><td>Response capture</td><td>Questionnaire answers → validated response rows</td></tr>
+      <tr><td><strong>2</strong></td><td>Quality filtering</td><td>Response rows → clean rows (bots/straight-liners removed)</td></tr>
+      <tr><td><strong>3</strong></td><td>Attribute scoring</td><td>2–3 items per attribute → one score per attribute per respondent</td></tr>
+      <tr><td><strong>4</strong></td><td>Key-driver weighting</td><td>Attribute scores → attribute weights (per sub-category)</td></tr>
+      <tr><td><strong>5</strong></td><td>Weighted brand score</td><td>Weights × brand attribute means → raw brand score</td></tr>
+      <tr><td><strong>6</strong></td><td>Bayesian shrinkage</td><td>Raw score + sample size → stabilised score</td></tr>
+      <tr><td><strong>7</strong></td><td>Ranking &amp; aggregation</td><td>Stabilised scores → sub-category ranks → category ranks</td></tr>
+    </tbody>
+  </table>
+
+  <div style="height:8px"></div>
+
+  <!-- STAGE 1 -->
+  <div style="display:flex;gap:12px;align-items:flex-start;margin:18px 0 6px"><span class="step-num">1</span><h2 style="font-size:18px;line-height:1.4">Response capture</h2></div>
+  <p>Surveys are designed <strong>per sub-category</strong> — for example, a dedicated questionnaire exists for <em>Inverter Air Conditioners</em>, not for the broad <em>Appliances</em> category. Each questionnaire contains 8–15 questions grouped so that <strong>2–3 questions measure each of the five core attributes</strong>. Respondents authenticate via Google sign-in, guaranteeing one response per person per survey.</p>
+
+  <table>
+    <thead><tr><th>Attribute</th><th>Example items</th><th>What it captures</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Quality</strong></td><td>Q1, Q2, Q3</td><td>Build quality, materials, performance</td></tr>
+      <tr><td><strong>Value</strong></td><td>Q4, Q5</td><td>Price-to-worth, value for money</td></tr>
+      <tr><td><strong>Design</strong></td><td>Q6, Q7</td><td>Aesthetics, usability, form factor</td></tr>
+      <tr><td><strong>Service</strong></td><td>Q8, Q9</td><td>After-sales, support, warranty handling</td></tr>
+      <tr><td><strong>Reliability</strong></td><td>Q10, Q11</td><td>Durability, consistency, failure rate</td></tr>
+    </tbody>
+  </table>
+  <p>All rating items use a common 1–5 scale (Likert or star), so they are directly comparable and averageable. Non-rating items (multiple choice, free text) are captured for analysis but do not enter the score.</p>
+
+  <!-- STAGE 2 -->
+  <div style="display:flex;gap:12px;align-items:flex-start;margin:18px 0 6px"><span class="step-num">2</span><h2 style="font-size:18px;line-height:1.4">Quality filtering</h2></div>
+  <p>Before any scoring, low-quality responses are removed so they cannot distort results:</p>
+  <ul style="margin:0 0 12px;padding-left:20px">
+    <li><strong>Attention checks</strong> — each survey embeds one instructed-response item (e.g. "select 'Agree' for this question"). Failing it voids the response.</li>
+    <li><strong>Straight-lining</strong> — respondents who give the identical answer to every item (zero variance) are flagged and dropped.</li>
+    <li><strong>Speeding</strong> — completions faster than one-third of the median duration are removed as likely non-genuine.</li>
+    <li><strong>Duplicate identity</strong> — enforced at capture by Google authentication.</li>
+  </ul>
+
+  <!-- STAGE 3 -->
+  <div style="display:flex;gap:12px;align-items:flex-start;margin:18px 0 6px"><span class="step-num">3</span><h2 style="font-size:18px;line-height:1.4">Attribute scoring</h2></div>
+  <p>For each respondent, the score for an attribute is simply the <strong>arithmetic mean of that attribute's items</strong>. If a respondent rated Quality on Q1=5, Q2=4, Q3=4, their Quality score is 4.33.</p>
+  <div class="formula">attribute_score<sub>r,a</sub> &nbsp;=&nbsp; mean( items of attribute <em>a</em> answered by respondent <em>r</em> )</div>
+  <p>This collapses 8–15 raw answers into exactly five attribute scores per respondent: Quality, Value, Design, Service, Reliability. To reduce the influence of extreme responses, each attribute's distribution is <strong>winsorised at the 1st and 99th percentiles</strong> — outliers are capped to those bounds rather than deleted, preserving sample size.</p>
+
+  <!-- STAGE 4 -->
+  <div style="display:flex;gap:12px;align-items:flex-start;margin:18px 0 6px"><span class="step-num">4</span><h2 style="font-size:18px;line-height:1.4">Key-driver weighting (per sub-category)</h2></div>
+  <p>Not every attribute matters equally to consumers, and the balance differs by product type — design drives smartphone choice far more than it drives refrigerator choice. So the engine <strong>learns the weights from the data</strong> using a key-driver regression, run <strong>independently for each sub-category</strong>.</p>
+  <p>Each respondent's <strong>overall satisfaction</strong> rating is regressed on their five attribute scores:</p>
+  <div class="formula">overall &nbsp;=&nbsp; β₀ + β₁·Quality + β₂·Value + β₃·Design + β₄·Service + β₅·Reliability + ε</div>
+  <p>The standardized coefficients (β) show how strongly each attribute drives overall satisfaction. They are converted into weights as follows:</p>
+  <ol style="margin:0 0 12px;padding-left:20px">
+    <li>Fit with <strong>OLS</strong>; if predictors are collinear (<code>VIF &gt; 5</code>), switch to <strong>ridge or PLS regression</strong> for stability.</li>
+    <li>Take <strong>standardized betas</strong> so attributes on the same scale are comparable.</li>
+    <li><strong>Floor negatives at 0</strong> — a negative driver is treated as "no positive contribution".</li>
+    <li><strong>Rescale</strong> so the five weights sum to 1.</li>
+  </ol>
+  <div class="note"><strong>Provisional vs. Confirmed.</strong> A sub-category's learned weights are only trusted once the model explains enough variance (<code>R² ≥ 0.5</code>) and has ≥ 200 responses. Until then the engine falls back to <strong>equal weights (0.20 each)</strong> and the sub-category is flagged <em>Provisional</em>.</p></div>
+
+  <!-- STAGE 5 -->
+  <div style="display:flex;gap:12px;align-items:flex-start;margin:18px 0 6px"><span class="step-num">5</span><h2 style="font-size:18px;line-height:1.4">Weighted brand score</h2></div>
+  <p>Within a sub-category, each brand's five attribute means (averaged across its respondents) are combined using the learned weights into a single raw score:</p>
+  <div class="formula">raw_score<sub>brand</sub> &nbsp;=&nbsp; Σ<sub>a</sub> ( weight<sub>a</sub> × brand_mean<sub>a</sub> )</div>
+  <p>Example — an Inverter AC brand with weights Quality 0.27, Value 0.26, Design 0.10, Service 0.18, Reliability 0.19 and matching brand means of 4.5, 4.4, 4.2, 4.3, 4.6 yields a raw score of 4.42.</p>
+
+  <!-- STAGE 6 -->
+  <div style="display:flex;gap:12px;align-items:flex-start;margin:18px 0 6px"><span class="step-num">6</span><h2 style="font-size:18px;line-height:1.4">Bayesian shrinkage</h2></div>
+  <p>A brand with only 12 responses should not leapfrog a brand with 900 just because a handful of enthusiasts rated it highly. Bayesian shrinkage pulls small-sample scores toward the category average until enough evidence accumulates:</p>
+  <div class="formula">score &nbsp;=&nbsp; ( n / (n + C) ) × brand_mean &nbsp;+&nbsp; ( C / (n + C) ) × category_mean</div>
+  <p>Here <code>n</code> is the brand's response count and <code>C</code> is the shrinkage constant (default <strong>C = 40</strong>). When <code>n</code> is small, the category mean dominates; as <code>n</code> grows, the brand's own mean takes over. The result is a stabilised score that is fair across very different sample sizes.</p>
+
+  <table>
+    <thead><tr><th>Brand responses (n)</th><th>Weight on brand's own mean</th><th>Weight on category mean</th></tr></thead>
+    <tbody>
+      <tr><td>10</td><td>20%</td><td>80%</td></tr>
+      <tr><td>40</td><td>50%</td><td>50%</td></tr>
+      <tr><td>120</td><td>75%</td><td>25%</td></tr>
+      <tr><td>400</td><td>91%</td><td>9%</td></tr>
+    </tbody>
+  </table>
+
+  <!-- STAGE 7 -->
+  <div style="display:flex;gap:12px;align-items:flex-start;margin:18px 0 6px"><span class="step-num">7</span><h2 style="font-size:18px;line-height:1.4">Ranking &amp; category aggregation</h2></div>
+  <p>Brands are ranked within each sub-category by their stabilised score. Two further rules govern eligibility and ties:</p>
+  <p style="margin-bottom:6px"><strong>Eligibility thresholds</strong></p>
+  <ul style="margin:0 0 12px;padding-left:20px">
+    <li>Fewer than <strong>30 responses</strong> → brand does not appear.</li>
+    <li>Between 30 and <strong>100 responses</strong> → brand appears but is flagged <em>"Emerging — limited data"</em>.</li>
+  </ul>
+  <p style="margin-bottom:6px"><strong>Tie-breaker cascade</strong> (applied in order):</p>
+  <ol style="margin:0 0 12px;padding-left:20px">
+    <li>Larger sample size (n)</li>
+    <li>Narrower confidence interval</li>
+    <li>More recent responses</li>
+    <li>Alphabetical (final fallback)</li>
+  </ol>
+
+  <p><strong>Category aggregation.</strong> A category ranking (e.g. <em>Appliances</em>) is never surveyed directly — it is built up from its sub-categories. Category attribute weights are the <strong>response-weighted average</strong> of the sub-category weights:</p>
+  <div class="formula">category_weight<sub>a</sub> &nbsp;=&nbsp; Σ<sub>sub</sub> ( subcategory_weight<sub>a</sub> × n<sub>sub</sub> ) &nbsp;/&nbsp; Σ<sub>sub</sub> n<sub>sub</sub></div>
+  <p>Because the aggregate is weighted by response count, sub-categories with more data have proportionally more influence on the category-level picture — while every sub-category still keeps its own independent, directly-surveyed ranking.</p>
+
+  <!-- CADENCE -->
+  <h2 style="font-size:19px;margin:20px 0 8px">Update cadence &amp; auditability</h2>
+  <p>Two clocks run in parallel:</p>
+  <ul style="margin:0 0 12px;padding-left:20px">
+    <li><strong>Running scores</strong> update on every new validated response, so internal dashboards always reflect the latest data.</li>
+    <li><strong>Published rankings</strong> refresh on a fixed nightly rebuild (and on-demand when an admin triggers the engine), preventing the public table from flickering with every single submission.</li>
+  </ul>
+  <p>At the close of each quarter the engine writes an <strong>immutable snapshot</strong> — the full ranking, the response count, and the exact weight-model version used. These snapshots power the rise-and-fall trend charts and make every historical ranking fully reproducible and auditable. When a weight model is refit, the trend chart flags the version change so movements caused by methodology are never confused with movements caused by consumer sentiment.</p>
+
+  <div class="note"><strong>Two data sources, one engine.</strong> The database ingests data from two separate streams — (1) live visitor survey responses collected on the website, and (2) supplementary datasets uploaded by administrators as CSV/Excel. Both are stored separately in the cloud, tagged by source, then read by the same calculation engine so the pipeline above applies identically regardless of origin.</div>
+
+  <hr style="border:none;border-top:1px solid #e0e5ef;margin:16px 0 10px" />
+  <p style="font-size:12px;color:#9aa4bc;text-align:center">This document describes the CONSUMATICS calculation engine as configured in the admin panel. Parameters shown (C = 40, min sample = 30, emerging threshold = 100, R² gate = 0.5) are the current defaults and are adjustable by authorised Data Analysts and Super Admins.</p>
+
+</x-import>
+</x-dc>
+</body>
+</html>
